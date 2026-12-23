@@ -1,7 +1,7 @@
 # Beyond Spaces — website
 
 Single-page site for Beyond Spaces, the interior and spatial design studio led by Krupa Shah.
-Next.js 16 (Pages Router) · React 19 · TypeScript · three.js · Lenis.
+Next.js 16 (App Router) · React 19 · TypeScript · three.js · Lenis.
 
 | | |
 |---|---|
@@ -32,12 +32,11 @@ Node 20+. Fonts are self-hosted, so the build needs no network access.
 
 ```
 src/
-  pages/
-    _app.tsx              fonts (next/font/local), viewport/theme/icon, global CSS imports
-    _document.tsx         <html lang="en"> shell
-    index.tsx             title + description, renders <Site />
-    api/enquiry.ts        receives the enquiry form (TODO: deliver it, see below)
-  fonts/                  Bodoni Moda (variable, wght + opsz), Cormorant Garamond 300, Montserrat 400/500
+  app/
+    layout.tsx            fonts (next/font/local), metadata, global CSS imports
+    page.tsx              renders <Site />
+    api/enquiry/route.ts  receives the enquiry form (TODO: deliver it, see below)
+    fonts/                Bodoni Moda (variable, wght + opsz), Cormorant Garamond 300, Montserrat 400/500
   components/
     Site.tsx              page order; drawers sit outside .page so the page never moves
     Nav.tsx               the hairline menu (rides with the hero, then docks)
@@ -137,7 +136,7 @@ because several images are masked, scaled or absolutely placed by the motion cod
 - [ ] Replace testimonial portraits, films and words with real clients (they are placeholders).
 - [ ] Studio address, phone, Instagram / LinkedIn / Pinterest links (`contact` in `site.ts`).
 - [ ] Hook up the enquiry form (above).
-- [ ] Open Graph image, favicon set, analytics, domain, `<Head>` tags in `pages/index.tsx` and `pages/_app.tsx`.
+- [ ] Open Graph image, favicon set, analytics, domain, `metadata` in `layout.tsx`.
 - [ ] Test on real iOS Safari and Android Chrome. This build has been checked in Chromium at 1920, 1440, 834 and 390.
 
 ## Notes for QA

@@ -10,7 +10,7 @@
   --ez: cubic-bezier(0.7, 0, 0.2, 1);
   --out: cubic-bezier(0.2, 0.75, 0.1, 1);
   --g: 24px;
-  /* fonts come from next/font in pages/_app.tsx: --f-display (Bodoni Moda), --f-serif (Cormorant Garamond Light), --f-sans (Montserrat) */
+  /* fonts come from next/font in app/layout.tsx: --f-display (Bodoni Moda), --f-serif (Cormorant Garamond Light), --f-sans (Montserrat) */
 }
 * {
   box-sizing: border-box;
