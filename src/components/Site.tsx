@@ -16,7 +16,7 @@ import StoryDrawer from "./drawers/StoryDrawer";
 import EnquiryDrawer from "./drawers/EnquiryDrawer";
 import MenuDrawer from "./drawers/MenuDrawer";
 
-export default function Site() {
+export default function Site({ recaptchaSiteKey }: { recaptchaSiteKey: string }) {
   return (
     <UIProvider>
       <Nav />
@@ -33,7 +33,7 @@ export default function Site() {
       <Shade />
       <MenuDrawer />
       <StoryDrawer />
-      <EnquiryDrawer />
+      <EnquiryDrawer recaptchaSiteKey={recaptchaSiteKey} />
     </UIProvider>
   );
 }

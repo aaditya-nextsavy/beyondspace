@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { enquiryReasons } from "@/content/site";
+import { mailConfig, sendEnquiryEmails } from "@/lib/server/email";
+import { verifyRecaptcha } from "@/lib/server/recaptcha";
+
+// nodemailer and fs need Node, not the Edge runtime.
+export const runtime = "nodejs";
 
 /**
- * Receives the enquiry form.
- * TODO (dev): deliver it. Typical choices: an email service (Resend, Postmark, SES) to the studio inbox,
- * and/or a CRM or sheet. Add spam protection (honeypot field, rate limit or Cloudflare Turnstile).
+ * Receives the enquiry form: checks reCAPTCHA, validates the fields, then emails the studio
+ * and sends the customer a confirmation. See .env.example for the settings it reads.
  */
 export async function POST(req: Request) {
   let data: Record<string, unknown>;
@@ -13,6 +17,14 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid body" }, { status: 400 });
   }
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  const captcha = await verifyRecaptcha(data.recaptchaToken, ip);
+  if (!captcha.ok) {
+    console.warn("[enquiry] reCAPTCHA rejected:", captcha.reason);
+    return NextResponse.json({ ok: false, error: "reCAPTCHA check failed" }, { status: 403 });
+  }
+
   const str = (k: string, max = 2000) => (typeof data[k] === "string" ? (data[k] as string).trim().slice(0, max) : "");
   const enquiry = {
     reason: str("reason", 60),
@@ -27,8 +39,30 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Missing or invalid fields" }, { status: 422 });
   }
 
-  // TODO: send `enquiry` to the studio. Logged for now so the flow works end to end in development.
-  console.info("[enquiry]", enquiry);
+  const mail = mailConfig();
+  if ("missing" in mail) {
+    // In development, log the enquiry so the form works without mail settings. In production, fail loudly
+    // rather than tell the visitor it was sent.
+    console.warn("[enquiry] mail not configured, missing:", mail.missing.join(", "));
+    if (process.env.NODE_ENV !== "production") {
+      console.info("[enquiry]", enquiry);
+      return NextResponse.json({ ok: true });
+    }
+    return NextResponse.json({ ok: false, error: "Mail is not configured" }, { status: 500 });
+  }
+
+  try {
+    const { studio, confirmation } = await sendEnquiryEmails(enquiry, mail.config);
+    if (studio.status === "rejected") {
+      console.error("[enquiry] studio notification failed", studio.reason);
+      return NextResponse.json({ ok: false, error: "Could not send" }, { status: 502 });
+    }
+    // The studio has the enquiry; a failed confirmation is logged but does not fail the request.
+    if (confirmation.status === "rejected") console.error("[enquiry] confirmation failed", confirmation.reason);
+  } catch (err) {
+    console.error("[enquiry] sending failed", err);
+    return NextResponse.json({ ok: false, error: "Could not send" }, { status: 502 });
+  }
 
   return NextResponse.json({ ok: true });
 }

@@ -1,11 +1,12 @@
 "use client";
 /**
  * Enquiry drawer. Whichever link opens it sets the reason (and the title that goes with it).
- * Fields: reason, name*, email*, phone, city, message. Posts JSON to /api/enquiry.
+ * Fields: reason, name*, email*, phone, city, message. Posts JSON to /api/enquiry with a reCAPTCHA v3 token.
  * The reason is a custom listbox (keyboard: ↑ ↓ Enter Space Esc).
  */
 import { useEffect, useRef, useState } from "react";
 import { type EnquiryReason, enquiryReasons } from "@/content/site";
+import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha";
 import { useUI } from "@/lib/ui";
 import { Roll } from "../Roll";
 import Drawer from "./Drawer";
@@ -108,7 +109,7 @@ function ReasonSelect({ value, onChange }: { value: EnquiryReason; onChange: (v:
 type Fields = { name: string; email: string; phone: string; city: string; message: string };
 const EMPTY: Fields = { name: "", email: "", phone: "", city: "", message: "" };
 
-export default function EnquiryDrawer() {
+export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: string }) {
   const { reason, setReason, enquiryKey, closeDrawer } = useUI();
   const [f, setF] = useState<Fields>(EMPTY);
   const [bad, setBad] = useState<{ name?: boolean; email?: boolean }>({});
@@ -135,10 +136,11 @@ export default function EnquiryDrawer() {
     if (b.name || b.email) return;
     setStatus("sending");
     try {
+      const recaptchaToken = await getRecaptchaToken(recaptchaSiteKey, "enquiry");
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason, ...f }),
+        body: JSON.stringify({ reason, ...f, recaptchaToken }),
       });
       if (!res.ok) throw new Error(String(res.status));
       setSentName(f.name.trim().split(" ")[0]);
@@ -157,7 +159,12 @@ export default function EnquiryDrawer() {
       withContact
     >
       <h2 className="dr">{enquiryReasons[reason]}</h2>
-      <form noValidate className="dr" onSubmit={submit}>
+      <form
+        noValidate
+        className="dr"
+        onSubmit={submit}
+        onFocus={() => loadRecaptcha(recaptchaSiteKey).catch(() => {})}
+      >
         <ReasonSelect value={reason} onChange={setReason} />
         <div className={`f${bad.name ? " bad" : ""}`}>
           <label className="tag" htmlFor="nm">
@@ -192,6 +199,19 @@ export default function EnquiryDrawer() {
         <button className="send" type="submit" disabled={status === "sending"}>
           <Roll>{status === "sending" ? "Sending" : "Send enquiry"}</Roll>
         </button>
+        {recaptchaSiteKey && (
+          <p className="rc">
+            This site is protected by reCAPTCHA and the Google{" "}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">
+              Terms of Service
+            </a>{" "}
+            apply.
+          </p>
+        )}
         {status === "error" && (
           <p className="ferr tag" role="alert">
             That didn&apos;t go through. Please try again, or write to us directly.

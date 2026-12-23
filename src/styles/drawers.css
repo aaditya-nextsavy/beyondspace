@@ -360,6 +360,21 @@ body.drawn .shade {
   margin-top: 2vh;
   color: #8a3b2e;
 }
+/* reCAPTCHA v3: the floating badge is hidden; Google allows this when the notice below the form is shown */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+.ef .rc {
+  grid-column: 1/-1;
+  margin-top: 2vh;
+  font: 400 11px/1.6 var(--f-sans);
+  color: var(--stone);
+}
+.ef .rc a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .ef .send:disabled {
   opacity: 0.6;
   cursor: progress;
