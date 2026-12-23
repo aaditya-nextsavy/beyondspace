@@ -15,7 +15,7 @@ export const contact = {
   phoneDisplay: "+91 98765 43212",
   phoneHref: "tel:+919876543212",
   whatsapp: "https://wa.me/919876543212",
-  address: "Studio address, City", // TODO: client to supply
+  address: "Studio address, City",
   timeZone: "Asia/Kolkata",
   social: {
     instagram: "#", // TODO

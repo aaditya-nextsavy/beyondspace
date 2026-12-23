@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <title>New enquiry received</title>
+  </head>
+  <body style="margin:0;padding:0;background:#FFFFFF;font-family:Montserrat,Arial,Helvetica,sans-serif;color:#292621;-webkit-text-size-adjust:100%;">
+    <!-- Inbox preview text -->
+    <div style="display:none;font-size:1px;color:#FFFFFF;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+      New enquiry from {{name}}: {{reason}}.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FFFFFF;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #DAD6D0;border-radius:12px;border-collapse:separate;">
+
+            <!-- Logo -->
+            <tr>
+              <td style="padding:32px 32px 0;">
+                <img src="{{siteUrl}}/images/email/logo.png" width="72" height="61" alt="Beyond Spaces" style="display:block;border:0;" />
+              </td>
+            </tr>
+
+            <!-- Heading -->
+            <tr>
+              <td style="padding:24px 32px 0;">
+                <h2 style="margin:0 0 6px;font-family:'Cormorant Garamond','Bodoni Moda',Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:400;color:#292621;">New enquiry received</h2>
+                <p style="margin:0;font-size:13px;line-height:20px;color:#77726D;">Submitted on {{submittedAt}} via the website enquiry form.</p>
+              </td>
+            </tr>
+
+            <!-- Details -->
+            <tr>
+              <td style="padding:20px 32px 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                  <tr style="background:#FFFFFF;">
+                    <td width="150" style="width:150px;padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;font-weight:700;color:#292621;">Enquiring about</td>
+                    <td style="padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;color:#292621;">{{reason}}</td>
+                  </tr>
+                  <tr style="background:#F5F1EE;">
+                    <td width="150" style="width:150px;padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;font-weight:700;color:#292621;">Name</td>
+                    <td style="padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;color:#292621;">{{name}}</td>
+                  </tr>
+                  <tr style="background:#FFFFFF;">
+                    <td width="150" style="width:150px;padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;font-weight:700;color:#292621;">Email</td>
+                    <td style="padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;"><a href="mailto:{{email}}" style="color:#292621;text-decoration:underline;">{{email}}</a></td>
+                  </tr>
+                  <tr style="background:#F5F1EE;">
+                    <td width="150" style="width:150px;padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;font-weight:700;color:#292621;">Phone</td>
+                    <td style="padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;color:#292621;">{{phone}}</td>
+                  </tr>
+                  <tr style="background:#FFFFFF;">
+                    <td width="150" style="width:150px;padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;font-weight:700;color:#292621;">City</td>
+                    <td style="padding:11px 12px;border:1px solid #DAD6D0;font-size:13px;color:#292621;">{{city}}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Message -->
+            <tr>
+              <td style="padding:24px 32px 0;">
+                <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#292621;">Message</p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding:14px 16px;background:#F5F1EE;border-left:3px solid #292621;font-size:14px;line-height:22px;color:#292621;">
+                      {{message}}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Reply button -->
+            <tr>
+              <td style="padding:24px 32px 32px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="background:#292621;">
+                      <a href="mailto:{{email}}?subject=Re%3A%20Your%20enquiry%20with%20Beyond%20Spaces" style="display:inline-block;padding:11px 22px;font-size:12px;font-weight:700;letter-spacing:1.5px;color:#F5F1EE;text-decoration:none;">
+                        REPLY BY EMAIL
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+          </table>
+
+          <p style="margin:16px 0 0;font-size:12px;line-height:18px;color:#77726D;">
+            This notification was sent automatically from the Beyond Spaces website.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
