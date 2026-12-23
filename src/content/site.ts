@@ -1,12 +1,4 @@
-/**
- * All copy, images and contact details for the site live here.
- * Swap content in this file; components read from it and never hard-code copy.
- *
- * Image notes
- *  - /images/projects/*      client photographs (file names follow the client's own numbering)
- *  - /images/placeholders/*  stock references from cosmos.so, NOT licensed: replace before launch
- *  - /images/testimonials/*  placeholder portraits and films: replace with the real clients
- */
+
 
 const P = (n: string) => `/images/projects/${n}.webp`;
 
@@ -15,7 +7,7 @@ export const contact = {
   phoneDisplay: "+91 98765 43212",
   phoneHref: "tel:+919876543212",
   whatsapp: "https://wa.me/919876543212",
-  address: "Studio address, City",
+  address: "Studio address, City", // TODO: client to supply
   timeZone: "Asia/Kolkata",
   social: {
     instagram: "#", // TODO
@@ -194,3 +186,22 @@ export const sections = [
   { id: "offerings", label: "Offerings" },
 ] as const;
 export type SectionId = (typeof sections)[number]["id"] | "top";
+
+/** 404: rooms whose names roll through the band, each with its photograph in the monogram. The reel lands on "404". */
+export const notFound = {
+  rooms: [
+    ["Living", "23"],
+    ["Bedroom", "12-2"],
+    ["Kitchen", "25"],
+    ["Dining", "14"],
+    ["Kids' room", "16"],
+    ["Lounge", "5-3"],
+    ["Guest room", "7-2"],
+    ["Hallway", "22"],
+    ["Master bedroom", "10-4"],
+    ["Breakfast bar", "3-4"],
+    ["Family room", "1-1"],
+    ["Suite", "2-3"],
+  ].map(([name, n]) => ({ name, image: P(n) })),
+  rounds: 3,
+};

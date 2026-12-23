@@ -493,3 +493,66 @@
     display: none;
   }
 }
+
+/* Privacy, Terms and 404 */
+@media (max-width: 1199px) {
+  .dgrid {
+    grid-template-columns: 1fr;
+    row-gap: 3vh;
+  }
+  .toc {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    column-gap: 5vw;
+    padding-bottom: 6vh;
+    border-bottom: 1px solid var(--line);
+  }
+  .toc .tag {
+    grid-column: 1/-1;
+  }
+  .prose {
+    max-width: 680px;
+  }
+}
+@media (max-width: 767px) {
+  .doc {
+    padding: calc(var(--hh, 56px) + 7vh) var(--g) 12vh;
+  }
+  .dhead h1 {
+    font-size: 15vw;
+  }
+  .toc {
+    grid-template-columns: 1fr;
+  }
+  .dcard > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .mbase {
+    flex-wrap: wrap;
+  }
+  .mbase .mlegal {
+    order: 3;
+    width: 100%;
+  }
+  .clens {
+    width: 58vw;
+    top: 34%;
+  }
+  .cindex {
+    --fs: 10.4vw;
+    --bc: 52%;
+    --rw: calc(100vw - 32px);
+  }
+  .ilens {
+    left: 50%;
+    top: 22%;
+    width: 40vw;
+  }
+  .imsg {
+    top: calc(var(--bc) + var(--ih) * 0.5 + 6vh);
+    right: var(--g);
+    max-width: none;
+  }
+}

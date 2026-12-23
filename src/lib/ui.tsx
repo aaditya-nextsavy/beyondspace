@@ -22,6 +22,8 @@ type UI = {
   opened: boolean;
   setOpened: (v: boolean) => void;
   scrollToSection: (id: SectionId) => void;
+  /** the home page: scrolls to the top there, loads it from anywhere else */
+  goHome: () => void;
   lenis: React.RefObject<Lenis | null>;
   /** bumps each time an enquiry is opened, so the form can reset a sent state */
   enquiryKey: number;
@@ -36,10 +38,11 @@ export const useUI = () => {
 
 const SWAP_MS = 650; // closing one drawer before the next slides in
 
-export function UIProvider({ children }: { children: React.ReactNode }) {
+/** `intro`: the home page opens with the loader; other pages (privacy, terms, 404) start open. */
+export function UIProvider({ children, intro = true }: { children: React.ReactNode; intro?: boolean }) {
   const [drawer, setDrawer] = useState<DrawerId | null>(null);
   const [reason, setReason] = useState<EnquiryReason>("General Enquiry");
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(!intro);
   const [enquiryKey, setEnquiryKey] = useState(0);
   const lenis = useRef<Lenis | null>(null);
   const drawerRef = useRef(drawer);
@@ -103,6 +106,8 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       lenis.current ? lenis.current.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: "smooth" });
     const track = document.getElementById("top");
     if (id === "top") return go(0);
+    // on another page, home sections are a page load away
+    if (!track) return void location.assign(`/#${id}`);
     if (id === "studio" && track) return go(track.offsetTop + (track.offsetHeight - innerHeight) * 0.95);
     if (id === "work") {
       const w = document.querySelector<HTMLElement>(".wtrack");
@@ -111,6 +116,19 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     const el = document.getElementById(id);
     if (el) go(el.getBoundingClientRect().top + scrollY - 90);
   }, []);
+
+  // the home page itself, from anywhere
+  const goHome = useCallback(() => {
+    if (document.getElementById("top")) scrollToSection("top");
+    else location.assign("/");
+  }, [scrollToSection]);
+
+  // arriving on the home page with a section in the address (from another page): go there once it opens
+  useEffect(() => {
+    if (!opened || !intro) return;
+    const id = location.hash.slice(1) as SectionId;
+    if (id) setTimeout(() => scrollToSection(id), 80);
+  }, [opened, intro, scrollToSection]);
 
   // closing a drawer and then jumping: wait for the page to unlock
   const scrollAfterClose = useCallback(
@@ -142,10 +160,11 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       opened,
       setOpened,
       scrollToSection: scrollAfterClose,
+      goHome,
       lenis,
       enquiryKey,
     }),
-    [drawer, openDrawer, closeDrawer, reason, enquire, opened, scrollAfterClose, enquiryKey],
+    [drawer, openDrawer, closeDrawer, reason, enquire, opened, scrollAfterClose, goHome, enquiryKey],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

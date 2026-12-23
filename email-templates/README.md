@@ -35,6 +35,6 @@ Taken from `src/styles/base.css`: ink `#292621` (text, button, accents), stone `
 
 ## Images
 
-The logo (the site's monogram) and social icons load from `{{siteUrl}}/images/email/*.png`, served from `public/images/email/`. They only show once the site is live on a public URL. On `localhost` they will appear broken in the inbox.
+The templates point at `{{siteUrl}}/images/email/*.png`, but `src/lib/server/email.ts` swaps each of those for an inline attachment (`cid:`) when sending. The logo and social icons travel inside the email, so they show without a public `SITE_URL` (including from `localhost`), and Gmail and Outlook don't block them as remote images. The files come from `public/images/email/`.
 
 To regenerate them after a logo change: `node scripts/generate-email-assets.mjs`.

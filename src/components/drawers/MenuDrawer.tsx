@@ -2,6 +2,7 @@
 /** Phones only (the Menu link is hidden from 768px up). Section links, then the two key actions. */
 import { sections } from "@/content/site";
 import { useUI } from "@/lib/ui";
+import Link from "next/link";
 import { Roll } from "../Roll";
 import Drawer from "./Drawer";
 
@@ -31,6 +32,10 @@ export default function MenuDrawer() {
         <button className="lk" type="button" onClick={() => openDrawer("story")}>
           Read the story
         </button>
+      </div>
+      <div className="mlegal tag dr">
+        <Link href="/privacy">Privacy policy</Link>
+        <Link href="/terms">Terms of use</Link>
       </div>
     </Drawer>
   );

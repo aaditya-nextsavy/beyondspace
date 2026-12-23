@@ -1,6 +1,6 @@
 import Site from "@/components/Site";
+import { recaptchaSiteKey } from "@/lib/server/recaptcha";
 
 export default function Home() {
-  // The reCAPTCHA site key is public by design; it has no NEXT_PUBLIC_ prefix, so the server hands it to the page.
-  return <Site recaptchaSiteKey={process.env.NEXT_RECAPTCHA_SITE_KEY ?? ""} />;
+  return <Site recaptchaSiteKey={recaptchaSiteKey()} />;
 }

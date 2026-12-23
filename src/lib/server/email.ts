@@ -3,7 +3,9 @@
  *  - enquiry-studio-notification.html  to ENQUIRY_TO_EMAIL, reply-to set to the customer
  *  - enquiry-confirmation.html         to the customer
  * Env: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, ENQUIRY_TO_EMAIL, SITE_URL.
- * next.config.ts traces /email-templates into the /api/enquiry bundle so the files exist on Vercel.
+ * Images (logo, social icons) are attached to each email and shown inline (cid:), so they appear without
+ * a public SITE_URL and aren't blocked like remote images. next.config.ts traces /email-templates and
+ * public/images/email into the /api/enquiry bundle so the files exist on Vercel.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -62,6 +64,25 @@ async function template(file: string) {
   return html;
 }
 
+/**
+ * Swaps each {{siteUrl}}/images/email/<file>.png for an inline attachment (cid:) and returns the attachments.
+ * Runs before fill(), so it only touches the template's own images.
+ */
+function inlineImages(html: string) {
+  const files = new Set<string>();
+  const out = html.replace(/\{\{siteUrl\}\}\/images\/email\/([\w-]+\.png)/g, (_m, file: string) => {
+    files.add(file);
+    return `cid:${file}@beyondspaces`;
+  });
+  const attachments = [...files].map((file) => ({
+    filename: file,
+    path: path.join(process.cwd(), "public", "images", "email", file),
+    cid: `${file}@beyondspaces`,
+    contentDisposition: "inline" as const,
+  }));
+  return { html: out, attachments };
+}
+
 /** Fills {{placeholders}}. Values must already be HTML-safe. */
 const fill = (html: string, values: Record<string, string>) =>
   html.replace(/\{\{(\w+)\}\}/g, (m, key: string) => (key in values ? values[key] : m));
@@ -97,8 +118,10 @@ export async function sendEnquiryEmails(enquiry: Enquiry, config: MailConfig) {
   ]);
   const submittedAt = formatSubmittedAt(enquiry.receivedAt);
 
-  const studioHtml = fill(studioTpl, { ...shared, ...e, submittedAt });
-  const confirmHtml = fill(confirmTpl, {
+  const studioInline = inlineImages(studioTpl);
+  const confirmInline = inlineImages(confirmTpl);
+  const studioHtml = fill(studioInline.html, { ...shared, ...e, submittedAt });
+  const confirmHtml = fill(confirmInline.html, {
     ...shared,
     year: String(new Date().getFullYear()),
     whatsappUrl: contact.whatsapp,
@@ -120,6 +143,7 @@ export async function sendEnquiryEmails(enquiry: Enquiry, config: MailConfig) {
     replyTo: { name: enquiry.name, address: enquiry.email },
     subject: `New enquiry from ${enquiry.name} – ${enquiry.reason}`,
     html: studioHtml,
+    attachments: studioInline.attachments,
     text: [
       `New enquiry received (${submittedAt})`,
       "",
@@ -140,6 +164,7 @@ export async function sendEnquiryEmails(enquiry: Enquiry, config: MailConfig) {
     replyTo: config.to,
     subject: "Thank you for writing to Beyond Spaces",
     html: confirmHtml,
+    attachments: confirmInline.attachments,
     text: [
       `Dear ${enquiry.name},`,
       "",

@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { contact, footer, sections } from "@/content/site";
 import { useUI } from "@/lib/ui";
+import Link from "next/link";
 import { Roll } from "./Roll";
 
 const Word = ({ text, className, delay }: { text: string; className: string; delay: number }) => (
@@ -112,6 +113,14 @@ export default function Footer() {
       <Word text="Spaces" className="w2" delay={0.15} />
       <div className="mbase">
         <span>© {new Date().getFullYear()} Beyond Spaces · Interior &amp; spatial design</span>
+        <span className="mlegal">
+          <Link href="/privacy">
+            <Roll>Privacy policy</Roll>
+          </Link>
+          <Link href="/terms">
+            <Roll>Terms of use</Roll>
+          </Link>
+        </span>
         <a href="#top" className="totop" onClick={jump("top")}>
           <Roll>Back to top</Roll>
         </a>

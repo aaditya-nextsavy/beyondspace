@@ -50,6 +50,8 @@ export default function Hero() {
 
   useEffect(() => {
     const reduce = prefersReducedMotion();
+    // reduced motion, or arriving from another page with a section in the address: no loader
+    const skip = reduce || location.hash.length > 1;
     const touch = isTouch();
     const L = lens.current!,
       PH = photo.current!,
@@ -73,7 +75,7 @@ export default function Hero() {
     };
     const timers: ReturnType<typeof setTimeout>[] = [];
 
-    let opened = reduce,
+    let opened = skip,
       introT = 0;
     let vr = 0,
       vin = false;
@@ -134,7 +136,7 @@ export default function Hero() {
         placeLens();
       }
     };
-    if (reduce) {
+    if (skip) {
       PH.classList.add("on");
       openUp();
     } else {

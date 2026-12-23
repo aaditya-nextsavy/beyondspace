@@ -12,8 +12,9 @@ import { useUI } from "@/lib/ui";
 import { clamp, ease, heroMotion } from "@/lib/motion";
 import { Roll } from "./Roll";
 
-export default function Nav() {
-  const { enquire, openDrawer, scrollToSection } = useUI();
+/** `docked`: other pages (privacy, terms, 404) show the menu docked at the top from the start. */
+export default function Nav({ docked = false }: { docked?: boolean }) {
+  const { enquire, openDrawer, scrollToSection, goHome } = useUI();
   const rule = useRef<HTMLElement>(null);
   const bg = useRef<HTMLDivElement>(null);
 
@@ -24,7 +25,7 @@ export default function Nav() {
     let id = 0;
     const loop = () => {
       const { prog, a } = heroMotion;
-      const dk = ease(clamp(prog * 3.2)),
+      const dk = docked ? 1 : ease(clamp(prog * 3.2)),
         ry = (innerHeight / 2 - 30) * (1 - dk) + 18 * dk;
       R.style.transform = `translate3d(0,${ry}px,0)`;
       R.classList.toggle("docked", dk > 0.98);
@@ -35,14 +36,14 @@ export default function Nav() {
         const ft = !!mf && mf.getBoundingClientRect().top <= hh;
         const tall = !!mf && mf.offsetHeight > innerHeight + 2;
         root.style.setProperty("--hh", `${hh}px`);
-        B.classList.toggle("on", a > 0.6 && (!ft || tall));
+        B.classList.toggle("on", (docked || a > 0.6) && (!ft || tall));
         B.classList.toggle("ft", ft && tall);
       } else B.classList.remove("on");
       id = requestAnimationFrame(loop);
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [docked]);
 
   return (
     <>
@@ -54,7 +55,7 @@ export default function Nav() {
           aria-label="Beyond Spaces home"
           onClick={(e) => {
             e.preventDefault();
-            scrollToSection("top");
+            goHome();
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}

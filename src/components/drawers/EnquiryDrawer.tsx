@@ -10,6 +10,7 @@ import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha";
 import { useUI } from "@/lib/ui";
 import { Roll } from "../Roll";
 import Drawer from "./Drawer";
+import Link from "next/link";
 
 const REASONS = Object.keys(enquiryReasons) as EnquiryReason[];
 
@@ -159,24 +160,40 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
       withContact
     >
       <h2 className="dr">{enquiryReasons[reason]}</h2>
-      <form
-        noValidate
-        className="dr"
-        onSubmit={submit}
-        onFocus={() => loadRecaptcha(recaptchaSiteKey).catch(() => {})}
-      >
+      <form noValidate className="dr" onSubmit={submit} onFocus={() => loadRecaptcha(recaptchaSiteKey).catch(() => {})}>
         <ReasonSelect value={reason} onChange={setReason} />
         <div className={`f${bad.name ? " bad" : ""}`}>
           <label className="tag" htmlFor="nm">
             Name
+            <span className="req" aria-hidden="true">
+              *
+            </span>
           </label>
-          <input id="nm" autoComplete="name" required value={f.name} onChange={set("name")} />
+          <input
+            id="nm"
+            autoComplete="name"
+            required
+            aria-invalid={bad.name || undefined}
+            value={f.name}
+            onChange={set("name")}
+          />
         </div>
         <div className={`f${bad.email ? " bad" : ""}`}>
           <label className="tag" htmlFor="em">
             Email
+            <span className="req" aria-hidden="true">
+              *
+            </span>
           </label>
-          <input id="em" type="email" autoComplete="email" required value={f.email} onChange={set("email")} />
+          <input
+            id="em"
+            type="email"
+            autoComplete="email"
+            required
+            aria-invalid={bad.email || undefined}
+            value={f.email}
+            onChange={set("email")}
+          />
         </div>
         <div className="f">
           <label className="tag" htmlFor="ph">
@@ -196,6 +213,15 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
           </label>
           <textarea id="msg" rows={3} value={f.message} onChange={set("message")} />
         </div>
+        {/* the notice the DPDP Act asks for, readable on its own; the policy opens in a new tab so the form keeps what was typed */}
+        <p className="enote">
+          We use your name, email, phone, city and message only to reply to this enquiry and to discuss your project.
+          You can withdraw your consent or ask us to delete your details at any time by writing to
+          hello@beyondspaces.in.{" "}
+          <Link href="/privacy" target="_blank">
+            Privacy policy
+          </Link>
+        </p>
         <button className="send" type="submit" disabled={status === "sending"}>
           <Roll>{status === "sending" ? "Sending" : "Send enquiry"}</Roll>
         </button>

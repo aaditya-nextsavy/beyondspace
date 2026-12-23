@@ -228,6 +228,22 @@ body.drawn .shade {
   resize: none;
   border-radius: 0;
 }
+/* browser autofill: keep the drawer's own background and ink instead of Chrome's blue / Firefox's yellow.
+   Separate rules on purpose: a browser that doesn't know one selector would drop the whole list. */
+.f input:-webkit-autofill,
+.f input:-webkit-autofill:hover,
+.f input:-webkit-autofill:focus,
+.f input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg) inset;
+  box-shadow: 0 0 0 1000px var(--bg) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+.f input:autofill {
+  box-shadow: 0 0 0 1000px var(--bg) inset;
+  filter: none;
+}
 .f select {
   appearance: none;
   -webkit-appearance: none;
@@ -323,6 +339,16 @@ body.drawn .shade {
   transform: scaleX(1);
   background: #8a3b2e;
 }
+/* required fields: a star after the label; the label turns the same red as the line when empty or invalid */
+.f .req {
+  margin-left: 0.25em;
+}
+.f label {
+  transition: color 0.4s;
+}
+.f.bad label {
+  color: #8a3b2e;
+}
 .ef .send {
   grid-column: 1/-1;
   justify-self: start;
@@ -385,8 +411,12 @@ body.drawn .shade {
 .ef.sent .done {
   display: block;
 }
+/* once sent, the thank-you stands alone: no form title above it */
+.ef.sent h2 {
+  display: none;
+}
 .ef .done p {
-  font: 300 clamp(26px, 2.4vw, 36px)/1.2 var(--f-serif);
+  font: 300 clamp(32px, 3vw, 46px)/1.18 var(--f-serif);
   max-width: 22ch;
   margin-bottom: 5vh;
 }

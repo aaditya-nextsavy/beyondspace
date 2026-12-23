@@ -9,6 +9,9 @@ const VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
 const MIN_SCORE = 0.5;
 export const RECAPTCHA_ACTION = "enquiry";
 
+/** The public site key for the enquiry form. No NEXT_PUBLIC_ prefix, so pages read it here and pass it down. */
+export const recaptchaSiteKey = () => process.env.NEXT_RECAPTCHA_SITE_KEY ?? "";
+
 type VerifyResponse = {
   success: boolean;
   score?: number;

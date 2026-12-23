@@ -35,7 +35,10 @@ src/
   app/
     layout.tsx            fonts (next/font/local), metadata, global CSS imports
     page.tsx              renders <Site />
-    api/enquiry/route.ts  receives the enquiry form (TODO: deliver it, see below)
+    api/enquiry/route.ts  receives the enquiry form: checks reCAPTCHA, emails the studio and the customer
+    privacy/page.tsx      Privacy policy
+    terms/page.tsx        Terms of use
+    not-found.tsx         404 for every unknown address (real 404 status)
     fonts/                Bodoni Moda (variable, wght + opsz), Cormorant Garamond 300, Montserrat 400/500
   components/
     Site.tsx              page order; drawers sit outside .page so the page never moves
@@ -45,10 +48,14 @@ src/
     Services.tsx          services ledger + offerings + cursor-follow photo
     Testimonials.tsx      quotes, films inside the monogram, film lightbox
     Invite.tsx            closing invitation
-    Footer.tsx            the facade footer
+    Footer.tsx            the facade footer (Privacy and Terms links sit in its bottom row)
+    Shell.tsx             frame for the inner pages: menu docked, no loader, same drawers
+    LegalPage.tsx         title, contents that follow the reader, reading column
+    NotFound.tsx          the 404 reel (room names roll and land on "404")
     Roll.tsx              rolling label + close icon
     drawers/              Drawer shell, StoryDrawer (About), EnquiryDrawer, MenuDrawer (phones)
-  content/site.ts         ALL copy, images, contact details, enquiry reasons
+  content/site.ts         ALL copy, images, contact details, enquiry reasons, 404 rooms
+  content/legal.tsx       Privacy policy and Terms of use text, one entry per section
   lib/
     ui.tsx                UI context: drawers, enquiry reason, loader state, Lenis, section scrolling
     motion.ts             easings, breakpoints, hero→nav link
@@ -121,6 +128,14 @@ Image guidance: WebP, longest side 1600–2000px (hero 3600px), quality ~84. The
 because several images are masked, scaled or absolutely placed by the motion code. If you move some to
 `next/image`, keep the class names and check the hero, the lens and the gallery texture loader.
 
+## Privacy, Terms and 404
+
+- `/privacy` and `/terms` share `LegalPage`. The text lives in `src/content/legal.tsx`; each section has an `id` (used by the contents list), a `title` and a `body`. Facts only the studio can supply are marked with `<Ph>` (grey highlight): legal entity name, registered address, grievance officer, hosting and email providers, city for jurisdiction. Search for `<Ph>` and replace every one.
+- The text follows India's DPDP Act 2023 and the IT (SPDI) Rules 2011 and is written plainly. It is not legal advice: **have a lawyer review both pages before launch.**
+- The enquiry form carries a short notice under the fields, linking to the privacy policy (opens in a new tab). The policy names Google reCAPTCHA, which runs on the form.
+- Links from the inner pages to home sections (`/#services` etc.) skip the loader and scroll to the section.
+- 404 (`NotFound.tsx`): the names in `notFound.rooms` (in `site.ts`) roll three times in 3.4s and land on "404"; the monogram shows each room's photograph and empties at the end; the message rises in as the reel settles. Hovering the empty monogram looks through the rooms again (pointer devices). Reduced motion opens on the final state.
+
 ## Enquiry form
 
 `POST /api/enquiry` validates and logs the payload: reason, name, email, phone, city, message.
@@ -136,6 +151,7 @@ because several images are masked, scaled or absolutely placed by the motion cod
 - [ ] Replace testimonial portraits, films and words with real clients (they are placeholders).
 - [ ] Studio address, phone, Instagram / LinkedIn / Pinterest links (`contact` in `site.ts`).
 - [ ] Hook up the enquiry form (above).
+- [ ] Replace every `<Ph>` placeholder in `content/legal.tsx` and have a lawyer review Privacy and Terms.
 - [ ] Open Graph image, favicon set, analytics, domain, `metadata` in `layout.tsx`.
 - [ ] Test on real iOS Safari and Android Chrome. This build has been checked in Chromium at 1920, 1440, 834 and 390.
 

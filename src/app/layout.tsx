@@ -9,8 +9,16 @@ import "@/styles/testimonials.css";
 import "@/styles/invite.css";
 import "@/styles/footer.css";
 import "@/styles/drawers.css";
+import "@/styles/legal.css";
+import "@/styles/notfound.css";
 import "@/styles/responsive.css";
 
+/**
+ * Fonts are self-hosted (OFL licensed, from Google Fonts via Fontsource) so the build needs no network.
+ *  - Bodoni Moda (variable: weight 400–900, optical size 6–96) → display: hero name, headings, services, menu
+ *  - Cormorant Garamond Light → serif text, links, quotes, form fields
+ *  - Montserrat 400/500 → menu bar, labels (.tag), body copy
+ */
 const display = localFont({
   src: "./fonts/bodoni-moda-latin-opsz-normal.woff2",
   weight: "400 900",
