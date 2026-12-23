@@ -1,0 +1,209 @@
+"use client";
+/**
+ * Enquiry drawer. Whichever link opens it sets the reason (and the title that goes with it).
+ * Fields: reason, name*, email*, phone, city, message. Posts JSON to /api/enquiry.
+ * The reason is a custom listbox (keyboard: ↑ ↓ Enter Space Esc).
+ */
+import { useEffect, useRef, useState } from "react";
+import { type EnquiryReason, enquiryReasons } from "@/content/site";
+import { useUI } from "@/lib/ui";
+import { Roll } from "../Roll";
+import Drawer from "./Drawer";
+
+const REASONS = Object.keys(enquiryReasons) as EnquiryReason[];
+
+function ReasonSelect({ value, onChange }: { value: EnquiryReason; onChange: (v: EnquiryReason) => void }) {
+  const [open, setOpen] = useState(false);
+  const [act, setAct] = useState(-1);
+  const wrap = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setAct(REASONS.indexOf(value));
+    list.current?.focus({ preventScroll: true });
+    const onDoc = (e: MouseEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("click", onDoc);
+    return () => document.removeEventListener("click", onDoc);
+  }, [open, value]);
+
+  const pick = (v: EnquiryReason) => {
+    onChange(v);
+    setOpen(false);
+    btn.current?.focus();
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      setAct((a) => Math.min(REASONS.length - 1, a + 1));
+      e.preventDefault();
+    } else if (e.key === "ArrowUp") {
+      setAct((a) => Math.max(0, a - 1));
+      e.preventDefault();
+    } else if (e.key === "Enter" || e.key === " ") {
+      if (act >= 0) pick(REASONS[act]);
+      e.preventDefault();
+    } else if (e.key === "Escape") {
+      setOpen(false);
+      btn.current?.focus();
+      e.stopPropagation();
+    }
+  };
+
+  return (
+    <div className={`f full sel${open ? " open" : ""}`} ref={wrap}>
+      <span className="tag" id="whyl">
+        Reason for enquiry
+      </span>
+      <button
+        ref={btn}
+        type="button"
+        className="selb"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby="whyl"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="selv">{value}</span>
+        <svg
+          className="chev"
+          width="12"
+          height="7"
+          viewBox="0 0 12 7"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M1 1l5 5 5-5" />
+        </svg>
+      </button>
+      <ul
+        ref={list}
+        className="opts"
+        role="listbox"
+        aria-labelledby="whyl"
+        tabIndex={-1}
+        aria-activedescendant={act >= 0 ? `reason-${act}` : undefined}
+        onKeyDown={onKey}
+      >
+        {REASONS.map((r, i) => (
+          <li
+            key={r}
+            id={`reason-${i}`}
+            role="option"
+            aria-selected={r === value}
+            className={i === act ? "act" : undefined}
+            onClick={() => pick(r)}
+          >
+            {r}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+type Fields = { name: string; email: string; phone: string; city: string; message: string };
+const EMPTY: Fields = { name: "", email: "", phone: "", city: "", message: "" };
+
+export default function EnquiryDrawer() {
+  const { reason, setReason, enquiryKey, closeDrawer } = useUI();
+  const [f, setF] = useState<Fields>(EMPTY);
+  const [bad, setBad] = useState<{ name?: boolean; email?: boolean }>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [sentName, setSentName] = useState("");
+
+  // a fresh enquiry after a sent one starts with a clean form
+  const statusNow = useRef(status);
+  statusNow.current = status;
+  useEffect(() => {
+    if (statusNow.current !== "sent") return;
+    setF(EMPTY);
+    setBad({});
+    setStatus("idle");
+  }, [enquiryKey]);
+
+  const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF((v) => ({ ...v, [k]: e.target.value }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const b = { name: !f.name.trim(), email: !/^\S+@\S+\.\S+$/.test(f.email) };
+    setBad(b);
+    if (b.name || b.email) return;
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason, ...f }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setSentName(f.name.trim().split(" ")[0]);
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <Drawer
+      id="enquire"
+      label="Enquire"
+      className="enq"
+      bodyClassName={`ef${status === "sent" ? " sent" : ""}`}
+      withContact
+    >
+      <h2 className="dr">{enquiryReasons[reason]}</h2>
+      <form noValidate className="dr" onSubmit={submit}>
+        <ReasonSelect value={reason} onChange={setReason} />
+        <div className={`f${bad.name ? " bad" : ""}`}>
+          <label className="tag" htmlFor="nm">
+            Name
+          </label>
+          <input id="nm" autoComplete="name" required value={f.name} onChange={set("name")} />
+        </div>
+        <div className={`f${bad.email ? " bad" : ""}`}>
+          <label className="tag" htmlFor="em">
+            Email
+          </label>
+          <input id="em" type="email" autoComplete="email" required value={f.email} onChange={set("email")} />
+        </div>
+        <div className="f">
+          <label className="tag" htmlFor="ph">
+            Phone
+          </label>
+          <input id="ph" type="tel" autoComplete="tel" value={f.phone} onChange={set("phone")} />
+        </div>
+        <div className="f">
+          <label className="tag" htmlFor="ct">
+            City
+          </label>
+          <input id="ct" autoComplete="address-level2" value={f.city} onChange={set("city")} />
+        </div>
+        <div className="f full last">
+          <label className="tag" htmlFor="msg">
+            Tell us more
+          </label>
+          <textarea id="msg" rows={3} value={f.message} onChange={set("message")} />
+        </div>
+        <button className="send" type="submit" disabled={status === "sending"}>
+          <Roll>{status === "sending" ? "Sending" : "Send enquiry"}</Roll>
+        </button>
+        {status === "error" && (
+          <p className="ferr tag" role="alert">
+            That didn&apos;t go through. Please try again, or write to us directly.
+          </p>
+        )}
+      </form>
+      <div className="done" role="status">
+        <p>Thank you{sentName ? `, ${sentName}` : ""}. The studio will be in touch shortly.</p>
+        <button className="lk" type="button" onClick={closeDrawer}>
+          Back to the site
+        </button>
+      </div>
+    </Drawer>
+  );
+}

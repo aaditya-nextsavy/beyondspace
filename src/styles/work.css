@@ -1,0 +1,111 @@
+/* Selected Work: sticky stage around the WebGL canvas, caption, progress bar, no-WebGL grid. */
+/* selected work — a curved, draggable WebGL gallery */
+.wtrack {
+  height: 420vh;
+  position: relative;
+}
+.wstage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.wstage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.wstage canvas.grab {
+  cursor: grabbing;
+}
+.whead {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(46px + 6vh);
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+.wfoot {
+  position: absolute;
+  left: var(--g);
+  right: var(--g);
+  bottom: 4.5vh;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  z-index: 2;
+  pointer-events: none;
+}
+.wcat {
+  justify-self: center;
+  font: 300 clamp(25px, 2.24vw, 34px)/1.3 var(--f-serif);
+  letter-spacing: -0.01em;
+  height: 1.35em;
+  overflow: hidden;
+  position: relative;
+  min-width: 16ch;
+  text-align: center;
+}
+.wcat span {
+  display: block;
+  transition:
+    transform 0.7s var(--ez),
+    opacity 0.5s;
+}
+.wnum {
+  font-variant-numeric: tabular-nums;
+}
+.whint {
+  justify-self: end;
+}
+.wbar {
+  position: absolute;
+  left: var(--g);
+  right: var(--g);
+  bottom: calc(4.5vh - 14px);
+  height: 1px;
+  background: var(--line);
+  z-index: 2;
+}
+.wbar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.gridfb {
+  display: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 1180px;
+  margin: 20vh auto;
+  padding: 0 var(--g);
+}
+.nogl .wtrack {
+  display: none;
+}
+.nogl .gridfb {
+  display: grid;
+}
+.gridfb img {
+  width: 100%;
+  aspect-ratio: 1.39;
+  object-fit: cover;
+  display: block;
+}
+
+.whead .ttl {
+  font: 500 clamp(44px, 5.4vw, 88px)/1 var(--f-display);
+  font-variation-settings: "opsz" 22;
+  letter-spacing: -0.03em;
+}

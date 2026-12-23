@@ -1,0 +1,207 @@
+/* Testimonials and the film lightbox. */
+/* testimonials — films and photographs inside the mark, the words beside it */
+.voices {
+  padding: 18vh var(--g) 16vh;
+  border-top: 1px solid var(--line);
+}
+.vstage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 6vw;
+  align-items: center;
+}
+.vwrap {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+.vmedia {
+  position: relative;
+  aspect-ratio: 1736/1472;
+  width: 100%;
+  -webkit-mask: url(/images/brand/mono-mask.svg) center/contain no-repeat;
+  mask: url(/images/brand/mono-mask.svg) center/contain no-repeat;
+  background: var(--grey);
+}
+.vm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 30%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.vm.on {
+  opacity: 1;
+}
+.play {
+  position: absolute;
+  left: 23%;
+  top: 74%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+  font: 300 19px/1 var(--f-serif);
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.5s,
+    transform 0.7s var(--out);
+}
+.vwrap.film .play {
+  opacity: 1;
+  transform: none;
+}
+.vwrap.film:hover .play {
+  transform: scale(1.08);
+}
+.vwrap.film {
+  cursor: pointer;
+}
+.vq blockquote {
+  font: 300 clamp(28px, 3vw, 46px)/1.16 var(--f-serif);
+  letter-spacing: -0.01em;
+  min-height: 4.7em;
+  margin-bottom: 4vh;
+}
+.vq blockquote span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.4em);
+  filter: blur(4px);
+  transition:
+    opacity 0.7s,
+    transform 0.9s var(--out),
+    filter 0.8s;
+}
+.vq blockquote.in span {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.who {
+  display: grid;
+  gap: 8px;
+  transition: opacity 0.5s;
+}
+.who.out {
+  opacity: 0;
+}
+.who b {
+  font: 300 29px/1 var(--f-serif);
+  letter-spacing: -0.01em;
+}
+.vq .lk {
+  margin-top: 7vh;
+}
+.vnav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 8vh;
+}
+.vcount {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 300 29px/1 var(--f-serif);
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
+}
+.vcount .cur {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+.vcount .cur span {
+  display: block;
+  transition: transform 0.6s var(--ez);
+}
+.vcount small {
+  font: 300 16px/1 var(--f-serif);
+  color: var(--stone);
+}
+.vline {
+  flex: 1;
+  max-width: 180px;
+  height: 1px;
+  background: var(--line);
+  position: relative;
+}
+.vline i {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.varr {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  transition:
+    border-color 0.4s,
+    background 0.4s,
+    color 0.4s;
+}
+.varr:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.varr svg {
+  transition: transform 0.5s var(--out);
+}
+.varr.nx:hover svg {
+  transform: translateX(3px);
+}
+.varr.pv:hover svg {
+  transform: translateX(-3px);
+}
+:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #141210;
+  display: none;
+  -webkit-mask-image: url(/images/brand/mono-mask.svg);
+  mask-image: url(/images/brand/mono-mask.svg);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.lightbox.on {
+  display: block;
+}
+.lightbox.full {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.lightbox video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lightbox .x {
+  position: absolute;
+  right: var(--g);
+  top: 22px;
+  color: var(--bg);
+  z-index: 2;
+}

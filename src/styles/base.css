@@ -1,0 +1,128 @@
+/* Tokens, reset and shared text styles (tag, title, rolling label, dot-and-roll link). */
+:root {
+  color-scheme: light;
+  --bg: #f5f1ee;
+  --ink: #292621;
+  --stone: #77726d;
+  --mute: #b5aea6;
+  --grey: #dad6d0;
+  --line: rgba(41, 38, 33, 0.2);
+  --ez: cubic-bezier(0.7, 0, 0.2, 1);
+  --out: cubic-bezier(0.2, 0.75, 0.1, 1);
+  --g: 24px;
+  /* fonts come from next/font in pages/_app.tsx: --f-display (Bodoni Moda), --f-serif (Cormorant Garamond Light), --f-sans (Montserrat) */
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+body {
+  font: 400 12px/1.3 var(--f-sans);
+  overflow-x: clip;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+em,
+i,
+cite {
+  font-style: normal;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.tag {
+  font: 500 11px/1.5 var(--f-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+.ttl {
+  font: 300 clamp(49px, 6.05vw, 99px)/1 var(--f-serif);
+  letter-spacing: -0.015em;
+}
+.r {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 1.3em;
+  line-height: 1.3em;
+  vertical-align: bottom;
+}
+.r > span {
+  display: block;
+  transition: transform 0.65s var(--ez);
+}
+.r > span + span {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+a:hover > .r > span,
+button:hover > .r > span {
+  transform: translateY(-100%);
+}
+/* links: the same language as the menu — a dot, a serif word that rolls, a hairline drawn on hover */
+.lk {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 300 21px/1 var(--f-serif);
+  letter-spacing: -0.01em;
+  padding-bottom: 8px;
+  position: relative;
+  white-space: nowrap;
+}
+.lk::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.6s var(--out);
+}
+.lk:hover::before {
+  transform: scale(1.6);
+}
+.lk::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.7s var(--ez);
+}
+.lk:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}

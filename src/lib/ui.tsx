@@ -1,0 +1,151 @@
+"use client";
+/**
+ * Site-wide UI state: which drawer is open, the enquiry reason, the loader state,
+ * and Lenis smooth scrolling. Every component talks to drawers and scrolling through this.
+ */
+import Lenis from "lenis";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { EnquiryReason, SectionId } from "@/content/site";
+import { prefersReducedMotion } from "./motion";
+
+export type DrawerId = "story" | "enquire" | "menu";
+
+type UI = {
+  drawer: DrawerId | null;
+  openDrawer: (id: DrawerId) => void;
+  closeDrawer: () => void;
+  reason: EnquiryReason;
+  setReason: (r: EnquiryReason) => void;
+  /** opens the enquiry drawer with the reason prefilled (every "Enquire" link uses this) */
+  enquire: (r?: EnquiryReason) => void;
+  /** true once the loader has opened onto the page */
+  opened: boolean;
+  setOpened: (v: boolean) => void;
+  scrollToSection: (id: SectionId) => void;
+  lenis: React.RefObject<Lenis | null>;
+  /** bumps each time an enquiry is opened, so the form can reset a sent state */
+  enquiryKey: number;
+};
+
+const Ctx = createContext<UI | null>(null);
+export const useUI = () => {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useUI must be used inside <UIProvider>");
+  return v;
+};
+
+const SWAP_MS = 650; // closing one drawer before the next slides in
+
+export function UIProvider({ children }: { children: React.ReactNode }) {
+  const [drawer, setDrawer] = useState<DrawerId | null>(null);
+  const [reason, setReason] = useState<EnquiryReason>("General Enquiry");
+  const [opened, setOpened] = useState(false);
+  const [enquiryKey, setEnquiryKey] = useState(0);
+  const lenis = useRef<Lenis | null>(null);
+  const drawerRef = useRef(drawer);
+  drawerRef.current = drawer;
+  const swapT = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // smooth scroll
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const l = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85 });
+    lenis.current = l;
+    // QA builds only (NEXT_PUBLIC_QA=1): lets screenshot scripts drive the smooth scroll
+    if (process.env.NEXT_PUBLIC_QA === "1") (window as unknown as { __bs: unknown }).__bs = { lenis: l };
+    let id = 0;
+    const raf = (t: number) => {
+      l.raf(t);
+      id = requestAnimationFrame(raf);
+    };
+    id = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(id);
+      l.destroy();
+      lenis.current = null;
+    };
+  }, []);
+
+  // the page stays still while the loader runs or a drawer is open
+  useEffect(() => {
+    const l = lenis.current;
+    const locked = !opened || drawer !== null;
+    if (l) locked ? l.stop() : l.start();
+    document.documentElement.style.overflow = !opened ? "hidden" : "";
+    document.body.classList.toggle("drawn", drawer !== null);
+  }, [opened, drawer]);
+
+  const openDrawer = useCallback((id: DrawerId) => {
+    if (swapT.current) clearTimeout(swapT.current);
+    const current = drawerRef.current;
+    if (current === id) return;
+    if (current) {
+      setDrawer(null);
+      document.body.classList.add("drawn"); // keep the shade up during the swap
+      swapT.current = setTimeout(() => setDrawer(id), SWAP_MS);
+    } else setDrawer(id);
+  }, []);
+  const closeDrawer = useCallback(() => {
+    if (swapT.current) clearTimeout(swapT.current);
+    setDrawer(null);
+  }, []);
+  const enquire = useCallback(
+    (r: EnquiryReason = "General Enquiry") => {
+      setReason(r);
+      setEnquiryKey((k) => k + 1);
+      openDrawer("enquire");
+    },
+    [openDrawer],
+  );
+
+  const scrollToSection = useCallback((id: SectionId) => {
+    const go = (y: number) =>
+      lenis.current ? lenis.current.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: "smooth" });
+    const track = document.getElementById("top");
+    if (id === "top") return go(0);
+    if (id === "studio" && track) return go(track.offsetTop + (track.offsetHeight - innerHeight) * 0.95);
+    if (id === "work") {
+      const w = document.querySelector<HTMLElement>(".wtrack");
+      if (w) return go(w.getBoundingClientRect().top + scrollY);
+    }
+    const el = document.getElementById(id);
+    if (el) go(el.getBoundingClientRect().top + scrollY - 90);
+  }, []);
+
+  // closing a drawer and then jumping: wait for the page to unlock
+  const scrollAfterClose = useCallback(
+    (id: SectionId) => {
+      if (drawerRef.current) {
+        closeDrawer();
+        setTimeout(() => scrollToSection(id), 60);
+      } else scrollToSection(id);
+    },
+    [closeDrawer, scrollToSection],
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector(".lightbox.on")) closeDrawer();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [closeDrawer]);
+
+  const value = useMemo<UI>(
+    () => ({
+      drawer,
+      openDrawer,
+      closeDrawer,
+      reason,
+      setReason,
+      enquire,
+      opened,
+      setOpened,
+      scrollToSection: scrollAfterClose,
+      lenis,
+      enquiryKey,
+    }),
+    [drawer, openDrawer, closeDrawer, reason, enquire, opened, scrollAfterClose, enquiryKey],
+  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

@@ -1,0 +1,173 @@
+/* Services ledger, offerings cards, and the photograph that follows the cursor (peek). */
+/* services and offerings — one ledger in two parts */
+.svc {
+  padding: 22vh var(--g) 16vh;
+}
+.svh {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 3vh;
+}
+.slist {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.slist li {
+  border-bottom: 1px solid var(--line);
+}
+.slist button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: 2.2vh 0;
+  text-align: left;
+  transition:
+    color 0.45s,
+    padding 0.7s var(--out);
+}
+.slist .n {
+  font: 500 11px/1 var(--f-sans);
+  letter-spacing: 0.1em;
+  color: var(--stone);
+}
+.slist .s {
+  font: 500 clamp(34px, 4.6vw, 72px)/1 var(--f-display);
+  font-variation-settings: "opsz" 18;
+  letter-spacing: -0.02em;
+}
+.slist .go {
+  font-size: 17px;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.4s,
+    transform 0.6s var(--out);
+}
+.slist:hover button {
+  color: var(--mute);
+}
+.slist button:hover {
+  color: var(--ink);
+  padding-left: 1.5vw;
+}
+.slist button:hover .go {
+  opacity: 1;
+  transform: none;
+}
+.sbreak {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin: 16vh 0 3vh;
+}
+.extras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  column-gap: 4vw;
+  border-top: 1px solid var(--line);
+}
+.ex {
+  position: relative;
+  padding-top: 2.4vh;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 18px;
+}
+.ex + .ex::before {
+  content: "";
+  position: absolute;
+  left: -2vw;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.ex .fig {
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: var(--grey);
+}
+.ex .fig img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(1) contrast(0.92) brightness(1.06);
+  transform: scale(1.04);
+  transition:
+    filter 1s,
+    transform 1.4s var(--out);
+}
+.ex:hover .fig img {
+  filter: none;
+  transform: scale(1);
+}
+.ex {
+  cursor: pointer;
+}
+.ex:hover .lk::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.ex:hover .lk::before {
+  transform: scale(1.6);
+}
+.ex h3 {
+  font: 300 clamp(31px, 2.91vw, 47px)/1.05 var(--f-serif);
+  letter-spacing: -0.02em;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.ex h3 .n {
+  font: 500 11px/1 var(--f-sans);
+  letter-spacing: 0.1em;
+  color: var(--stone);
+}
+.ex p {
+  font: 400 14px/1.7 var(--f-sans);
+  color: #4a4540;
+}
+.ex .lk {
+  align-self: end;
+  justify-self: start;
+  margin-top: 8px;
+}
+.peek {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  width: 20vw;
+  max-width: 320px;
+  aspect-ratio: 4/5;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.86);
+  transition:
+    opacity 0.35s,
+    transform 0.55s var(--out);
+}
+.peek.on {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.peek img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.peek img.on {
+  opacity: 1;
+}

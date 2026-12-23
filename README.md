@@ -1,36 +1,147 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Beyond Spaces — website
 
-## Getting Started
+Single-page site for Beyond Spaces, the interior and spatial design studio led by Krupa Shah.
+Next.js 16 (Pages Router) · React 19 · TypeScript · three.js · Lenis.
 
-First, run the development server:
+| | |
+|---|---|
+| Design (Figma) | https://www.figma.com/design/19rtgIPW0lEcsKAuvSCFjq/Beyond-Space?node-id=59-8 (page "Final Design") |
+| Live prototype (motion reference) | https://claude.ai/artifact/9PdKrHVYLsJuuMaL4DyAHK |
+
+The Figma page has a **Foundations** frame (breakpoints, colour, type, motion) and one column per
+breakpoint: Desktop 1920, Laptop 1440, Tablet 834, Mobile 390. Each column holds the full page, the two
+later hero scroll stages, and the drawers. Colours and the gutter are Figma variables; type roles are
+text styles. **The prototype is the reference for anything that moves**; this codebase reproduces it.
+
+---
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm run build && npm start
+npm run typecheck
+npm run lint         # eslint (Next 16 core-web-vitals config)
+npm run format       # prettier
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node 20+. Fonts are self-hosted, so the build needs no network access.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  pages/
+    _app.tsx              fonts (next/font/local), viewport/theme/icon, global CSS imports
+    _document.tsx         <html lang="en"> shell
+    index.tsx             title + description, renders <Site />
+    api/enquiry.ts        receives the enquiry form (TODO: deliver it, see below)
+  fonts/                  Bodoni Moda (variable, wght + opsz), Cormorant Garamond 300, Montserrat 400/500
+  components/
+    Site.tsx              page order; drawers sit outside .page so the page never moves
+    Nav.tsx               the hairline menu (rides with the hero, then docks)
+    Hero.tsx              loader + sticky scroll story
+    WorkGallery.tsx       Selected Work, WebGL (three.js loaded on demand)
+    Services.tsx          services ledger + offerings + cursor-follow photo
+    Testimonials.tsx      quotes, films inside the monogram, film lightbox
+    Invite.tsx            closing invitation
+    Footer.tsx            the facade footer
+    Roll.tsx              rolling label + close icon
+    drawers/              Drawer shell, StoryDrawer (About), EnquiryDrawer, MenuDrawer (phones)
+  content/site.ts         ALL copy, images, contact details, enquiry reasons
+  lib/
+    ui.tsx                UI context: drawers, enquiry reason, loader state, Lenis, section scrolling
+    motion.ts             easings, breakpoints, hero→nav link
+    useCentreActive.ts    touch replacement for hover (middle-of-screen item is active)
+  styles/                 one file per section + responsive.css (breakpoints)
+public/images/
+  projects/               client photographs (names follow the client's numbering)
+  placeholders/           stock references — NOT licensed, replace before launch
+  testimonials/           placeholder portraits and films — replace with real clients
+  brand/                  monogram (charcoal) and the monogram mask
+```
 
-## Learn More
+Every component starts with a comment describing its behaviour and timings. Start there.
 
-To learn more about Next.js, take a look at the following resources:
+## Breakpoints
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Mobile-first overrides live in `src/styles/responsive.css`; the same numbers are in `lib/motion.ts` (`BP`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Name | Range | Figma frame | Gutter `--g` | Notes |
+|---|---|---|---|---|
+| Desktop | ≥ 1680 | 1920 | 32 | Type reaches its `clamp()` maximums |
+| Laptop | 1200–1679 | 1440 | 24 | **Designed size**; all `clamp()` values are tuned here |
+| Tablet | 768–1199 | 834 | 24 | Offerings image-left/text-right; testimonials and invitation stack |
+| Mobile | ≤ 767 | 390 | 16 | Menu drawer, hero 27.5vw, single-column footer, 4-line headline, full-width drawers |
 
-## Deploy on Vercel
+Two further switches are not width-based:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Portrait** (`isPortrait()`: phones, or width/height < 0.85): the hero name parts top/bottom instead of left/right, and the hero frame is narrower.
+- **Touch** (`(hover: none)`): hover reveals become "in view" reveals. Services show a thumbnail per row and the row nearest the middle of the screen is active. Offerings come into colour the same way. The hero's clear patch drifts on its own. The orb doesn't chase the cursor.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tokens
+
+CSS custom properties in `styles/base.css`, mirrored as Figma variables ("Beyond Spaces / Colour", "Beyond Spaces / Layout").
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#F5F1EE` | Ivory page |
+| `--ink` | `#292621` | Charcoal text, rules, buttons |
+| `--stone` | `#77726D` | Labels |
+| `--mute` | `#B5AEA6` | Unlit / inactive text |
+| `--grey` | `#DAD6D0` | Footer, image placeholders |
+| `--line` | `rgba(41,38,33,.2)` | Hairlines |
+| `--g` | 32 / 24 / 24 / 16 | Gutter per breakpoint |
+| `--ez` | `cubic-bezier(.7,0,.2,1)` | Movement |
+| `--out` | `cubic-bezier(.2,.75,.1,1)` | Settling |
+
+Fonts: `--f-display` Bodoni Moda (weight 500, optical size set per use with `font-variation-settings`), `--f-serif` Cormorant Garamond Light, `--f-sans` Montserrat. **No italics anywhere.**
+
+## How the page works
+
+- **Loader** (`Hero.tsx`): the counter runs 000→100 over 2.6s while rooms flick inside the monogram (CSS mask). Then the mask grows past the screen over 1.7s and `body.open` is set. Scrolling is locked until then (`UIProvider`).
+- **Hero scroll story**: the 430vh track (380vh on phones) with a sticky stage drives one `prog` value (0–1), eased each frame:
+  - 0–.30: the room closes into a frame.
+  - .04–.36: the name gathers in the centre.
+  - .46–.72: the words part.
+  - .58–.82: the About line lights word by word.
+
+  The nav reads `heroMotion` to ride up and dock.
+- **Selected Work**: a 420vh track (340vh on phones) with a sticky WebGL stage. The scroll position, plus drag with inertia, moves the row. Click a photograph to centre it. The shaders are commented in `WorkGallery.tsx`. Without WebGL it falls back to a grid (`.nogl`).
+- **Drawers**: About, Enquire, and Menu (phones). They slide from the right over a blurred shade and the page behind never moves (Lenis stops). Opening a second drawer closes the first, then slides the next in. Focus moves in and returns to the opener; Escape closes.
+- **Enquiry**: every Enquire link calls `enquire(reason)`, which prefills the reason and sets the drawer title (`enquiryReasons` in `content/site.ts`).
+- **Reduced motion**: with `prefers-reduced-motion`, there's no loader, no smooth scroll, and the scroll story jumps instead of easing.
+
+## Content
+
+Edit `src/content/site.ts` only. Components never hard-code copy. To add a project to the gallery, add an
+entry to `work` with an image in `public/images/projects/`.
+
+Image guidance: WebP, longest side 1600–2000px (hero 3600px), quality ~84. The site uses plain `<img>`
+because several images are masked, scaled or absolutely placed by the motion code. If you move some to
+`next/image`, keep the class names and check the hero, the lens and the gallery texture loader.
+
+## Enquiry form
+
+`POST /api/enquiry` validates and logs the payload: reason, name, email, phone, city, message.
+**To do before launch:**
+
+1. Deliver it, for example email to the studio via Resend, Postmark or SES, and/or a CRM. Keys go in `.env.local` (see `.env.example`).
+2. Add spam protection: a honeypot field, a rate limit or Cloudflare Turnstile.
+3. Decide on the confirmation email to the client, if any.
+
+## Before launch
+
+- [ ] Replace `public/images/placeholders/*` (unlicensed stock from cosmos.so) with licensed or client images.
+- [ ] Replace testimonial portraits, films and words with real clients (they are placeholders).
+- [ ] Studio address, phone, Instagram / LinkedIn / Pinterest links (`contact` in `site.ts`).
+- [ ] Hook up the enquiry form (above).
+- [ ] Open Graph image, favicon set, analytics, domain, `<Head>` tags in `pages/index.tsx` and `pages/_app.tsx`.
+- [ ] Test on real iOS Safari and Android Chrome. This build has been checked in Chromium at 1920, 1440, 834 and 390.
+
+## Notes for QA
+
+- `NEXT_PUBLIC_QA=1` exposes `window.__bs.lenis` so scripts can drive the smooth scroll. Leave it unset in production.
+- CSS masks use both `mask-*` and `-webkit-mask-*`; heights use `100svh` on phones to avoid toolbar jumps.
+- WebGL pixel ratio is capped at 1.75 and three.js loads only on the client, on demand.

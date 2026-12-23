@@ -1,0 +1,125 @@
+/* The hairline menu that rides with the hero and docks to the top. */
+/* menu on one hairline */
+.hdbg {
+  position: fixed;
+  z-index: 39;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--hh, 62px);
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 0.45s;
+  pointer-events: none;
+}
+.hdbg.on {
+  opacity: 1;
+}
+.hdbg.ft {
+  background: var(--grey);
+}
+.rule {
+  position: fixed;
+  z-index: 40;
+  left: var(--g);
+  right: var(--g);
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 0 10px;
+  font-size: 17px;
+  font-weight: 500;
+  transition: opacity 1.2s 0.5s;
+  letter-spacing: 0.01em;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 1.2s 0.5s;
+}
+.rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.45;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.6s var(--ez) 0.3s;
+}
+body.open .rule {
+  opacity: 1;
+}
+body.open .rule::after {
+  transform: scaleX(1);
+}
+.rule a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.45s;
+  transform: scale(var(--ns, 1));
+  transform-origin: left bottom;
+}
+.rule a:last-child {
+  transform-origin: right bottom;
+}
+.rule:hover a {
+  opacity: 0.32;
+}
+.rule a:hover {
+  opacity: 1;
+}
+.rule a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 3px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--ez);
+}
+.rule a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.rule .home {
+  gap: 0;
+}
+.rule .home img {
+  width: 0;
+  height: 22px;
+  opacity: 0;
+  transition:
+    width 0.7s var(--out),
+    opacity 0.6s,
+    margin 0.7s;
+  margin-right: 0;
+}
+.rule.docked .home img {
+  width: 24px;
+  opacity: 1;
+  margin-right: 12px;
+}
+
+.rule .home::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  margin-right: 8px;
+  transition:
+    width 0.5s,
+    margin 0.5s;
+}
+.rule.docked .home::before {
+  width: 0;
+  margin-right: 0;
+}
