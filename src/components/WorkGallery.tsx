@@ -14,6 +14,7 @@ import { useEffect, useRef } from "react";
 import { work } from "@/content/site";
 import { BP, clamp, ease2 } from "@/lib/motion";
 import { afterLoad } from "@/lib/img";
+import { useUI } from "@/lib/ui";
 
 const VERT = /* glsl */ `
 uniform float uCurve, uViewW, uVel; varying vec2 vUv; varying float vX;
@@ -49,6 +50,7 @@ export default function WorkGallery() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const catRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLElement>(null);
+  const { lenis } = useUI();
 
   useEffect(() => {
     let disposed = false;
@@ -164,7 +166,7 @@ export default function WorkGallery() {
         addEventListener("resize", size);
 
         let off = 0,
-          drag = 0,
+          dragWp = 0,
           dragV = 0,
           vel = 0,
           down = false,
@@ -190,11 +192,30 @@ export default function WorkGallery() {
         );
         io.observe(wst);
 
+        // Dragging drives the same thing scrolling does: the page's position inside the 420vh track.
+        // So the progress bar follows, and the row stops at the first and last photograph.
+        // wp is 0..1 through the track; one unit of wp moves the row by (n - 1) steps.
+        const trackRange = () => wtrack.offsetHeight - innerHeight;
+        const trackWp = () => -wtrack.getBoundingClientRect().top / trackRange();
+        const pinned = () => {
+          const p = trackWp();
+          return p >= -0.001 && p <= 1.001;
+        };
+        const scrollToWp = (wp: number, smooth = false) => {
+          const y = scrollY + wtrack.getBoundingClientRect().top + clamp(wp) * trackRange();
+          const l = lenis.current;
+          if (l) l.scrollTo(y, smooth ? { duration: 1.1 } : { immediate: true });
+          else scrollTo({ top: y, behavior: smooth ? "smooth" : "instant" });
+        };
+        // drag pixels → wp (the 1.3 keeps the old drag feel: the row moves a little faster than the cursor)
+        const pxToWp = (dx: number) => (dx * 1.3) / ((work.length - 1) * step);
+
         const onDown = (e: PointerEvent) => {
           down = true;
           lx = e.clientX;
           moved = 0;
           dragV = 0;
+          dragWp = clamp(trackWp());
           cv.classList.add("grab");
           cv.setPointerCapture(e.pointerId);
         };
@@ -205,15 +226,28 @@ export default function WorkGallery() {
             const dx = e.clientX - lx;
             lx = e.clientX;
             moved += Math.abs(dx);
-            drag += dx * 1.3;
-            dragV = dx * 1.3;
+            dragV = dx;
+            // only while the gallery is pinned, so a drag never jumps the page into the section
+            if (pinned()) {
+              dragWp = clamp(dragWp - pxToWp(dx));
+              scrollToWp(dragWp);
+            }
           }
         };
         const onUp = () => {
           down = false;
           cv.classList.remove("grab");
-          if (moved < 6 && hovered) drag -= hovered.position.x;
-        }; // click → centre it
+          // click → bring that photograph to the centre (as far as the ends allow)
+          if (moved < 6 && hovered && pinned()) {
+            dragV = 0;
+            // photograph i sits in the centre at wp = i / (n - 1)
+            scrollToWp((hovered.userData.i as number) / (work.length - 1), true);
+          }
+        };
+        // a wheel or key scroll takes over from any glide left over after a drag
+        const stopGlide = () => (dragV = 0);
+        addEventListener("wheel", stopGlide, { passive: true });
+        addEventListener("keydown", stopGlide);
         const onLeave = () => pm.set(-9, -9);
         cv.addEventListener("pointerdown", onDown);
         cv.addEventListener("pointermove", onMove);
@@ -264,11 +298,13 @@ export default function WorkGallery() {
           const max = wtrack.offsetHeight - innerHeight,
             wp = clamp(-wtrack.getBoundingClientRect().top / max);
           wbar.style.transform = `scaleX(${wp})`;
-          if (!down) {
-            drag += dragV;
-            dragV *= 0.92;
+          // after a drag, the row glides on and slows down; it stops dead at either end
+          if (!down && Math.abs(dragV) > 0.3 && pinned()) {
+            dragWp = clamp(dragWp - pxToWp(dragV));
+            scrollToWp(dragWp);
+            dragV = dragWp <= 0 || dragWp >= 1 ? 0 : dragV * 0.92;
           }
-          const tgt = -wp * (work.length - 1) * step + drag,
+          const tgt = -wp * (work.length - 1) * step,
             prev = off;
           off += (tgt - off) * 0.085;
           vel += (clamp1((off - prev) / 60) - vel) * 0.12;
@@ -312,6 +348,8 @@ export default function WorkGallery() {
           cancelAnimationFrame(id);
           io.disconnect();
           removeEventListener("resize", size);
+          removeEventListener("wheel", stopGlide);
+          removeEventListener("keydown", stopGlide);
           cv.removeEventListener("pointerdown", onDown);
           cv.removeEventListener("pointermove", onMove);
           cv.removeEventListener("pointerup", onUp);
@@ -329,7 +367,7 @@ export default function WorkGallery() {
       cancelIdle();
       cleanup();
     };
-  }, []);
+  }, [lenis]);
 
   return (
     <section className="work" id="work" aria-label="Selected Work">
