@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { contact, footer, sections } from "@/content/site";
 import { useUI } from "@/lib/ui";
+import { img } from "@/lib/img";
 import Link from "next/link";
 import { Roll } from "./Roll";
 
@@ -71,7 +72,7 @@ export default function Footer() {
         <div className="flens" aria-hidden="true">
           {footer.lensImages.map((src, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} className={i === lens ? "on" : undefined} src={src} alt="" />
+            <img key={src} className={i === lens ? "on" : undefined} {...img(src, "96px")} alt="" loading="lazy" />
           ))}
         </div>
         <p>{footer.line}</p>

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { contact, invite } from "@/content/site";
 import { useUI } from "@/lib/ui";
 import { isTouch } from "@/lib/motion";
+import { img } from "@/lib/img";
 
 export default function Invite() {
   const { enquire } = useUI();
@@ -80,7 +81,13 @@ export default function Invite() {
             <span className="cap">
               {invite.capsuleImages.map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} className={i === cap ? "on" : undefined} src={src} alt="" />
+                <img
+                  key={src}
+                  className={i === cap ? "on" : undefined}
+                  {...img(src, "(max-width: 767px) 31vw, min(330px, max(124px, 19vw))")}
+                  alt=""
+                  loading="lazy"
+                />
               ))}
             </span>
             <span className="wa"> with a</span>

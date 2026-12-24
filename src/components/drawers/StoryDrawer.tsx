@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import { story } from "@/content/site";
 import { useUI } from "@/lib/ui";
+import { img as sized } from "@/lib/img";
+import { useAfterLoad } from "@/lib/useAfterLoad";
 import Drawer from "./Drawer";
 
 export default function StoryDrawer() {
   const { drawer, enquire } = useUI();
   const [img, setImg] = useState(0);
+  // the monogram's rooms load once the page is idle, or as soon as the drawer opens
+  const ready = useAfterLoad() || drawer === "story";
   useEffect(() => {
     if (drawer !== "story") return;
     const t = setInterval(() => setImg((i) => (i + 1) % story.lensImages.length), 1100);
@@ -19,7 +23,7 @@ export default function StoryDrawer() {
       <div className="dlens dr" aria-hidden="true">
         {story.lensImages.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={src} className={i === img ? "on" : undefined} src={src} alt="" />
+          <img key={src} className={i === img ? "on" : undefined} {...(ready ? sized(src, "120px") : {})} alt="" />
         ))}
       </div>
       <h2 className="dr">

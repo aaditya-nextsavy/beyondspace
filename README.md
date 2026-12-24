@@ -128,6 +128,19 @@ Image guidance: WebP, longest side 1600–2000px (hero 3600px), quality ~84. The
 because several images are masked, scaled or absolutely placed by the motion code. If you move some to
 `next/image`, keep the class names and check the hero, the lens and the gallery texture loader.
 
+**After adding or replacing a photograph, run `node scripts/generate-responsive-images.mjs`.** It writes
+smaller copies to `public/images/sized/` and lists them in `src/content/image-sizes.json`; `img()` in
+`src/lib/img.ts` turns that into `srcset`/`sizes`, so small frames (monogram lenses, the invitation
+capsule, the hover photo) and small screens download only the pixels they show. An image the script
+hasn't seen just has no `srcset` and still works.
+
+## Search and sharing
+
+- `src/lib/seo.ts`: the public address (`SITE_URL`), per-page title, description, canonical URL, Open Graph and Twitter tags.
+- **Indexing follows the address.** With `SITE_URL` on `*.vercel.app` or `localhost`, every page says `noindex` and robots.txt lists no sitemap. Set `SITE_URL` to the client's domain at launch and the site becomes indexable. `ALLOW_INDEXING=true|false` overrides this.
+- `app/robots.ts`, `app/sitemap.ts` (add new pages to the sitemap), and schema.org JSON-LD for the studio in `app/page.tsx`. That JSON-LD reads `contact` from `site.ts`, so the real address, phone, email and social links appear there once they are filled in.
+- Share image `app/opengraph-image.jpg` and `public/images/brand/apple-touch-icon.png`: `node scripts/generate-og-image.mjs` (needs Chrome or Edge installed).
+
 ## Privacy, Terms and 404
 
 - `/privacy` and `/terms` share `LegalPage`. The text lives in `src/content/legal.tsx`; each section has an `id` (used by the contents list), a `title` and a `body`. Facts only the studio can supply are marked with `<Ph>` (grey highlight): legal entity name, registered address, grievance officer, hosting and email providers, city for jurisdiction. Search for `<Ph>` and replace every one.
@@ -152,7 +165,8 @@ because several images are masked, scaled or absolutely placed by the motion cod
 - [ ] Studio address, phone, Instagram / LinkedIn / Pinterest links (`contact` in `site.ts`).
 - [ ] Hook up the enquiry form (above).
 - [ ] Replace every `<Ph>` placeholder in `content/legal.tsx` and have a lawyer review Privacy and Terms.
-- [ ] Open Graph image, favicon set, analytics, domain, `metadata` in `layout.tsx`.
+- [ ] Set `SITE_URL` to the real domain (this switches indexing on), then verify it in Google Search Console and submit `/sitemap.xml`.
+- [ ] Analytics; a city in the page title/description for local search.
 - [ ] Test on real iOS Safari and Android Chrome. This build has been checked in Chromium at 1920, 1440, 834 and 390.
 
 ## Notes for QA

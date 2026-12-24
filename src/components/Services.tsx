@@ -10,8 +10,16 @@ import { useEffect, useRef, useState } from "react";
 import { offerings, services } from "@/content/site";
 import { useUI } from "@/lib/ui";
 import { useCentreActive } from "@/lib/useCentreActive";
+import { useAfterLoad } from "@/lib/useAfterLoad";
+import { coverScale, img } from "@/lib/img";
 
 const CENTRE = [".slist li", ".ex"];
+// both the touch thumbnail (≤96px) and the hover photo (20vw, ≤320px) are 4:5 frames
+const thumbSizes = (src: string) => `${Math.ceil(96 * coverScale(src, 0.8))}px`;
+const peekSizes = (src: string) => {
+  const k = coverScale(src, 0.8);
+  return `min(${Math.ceil(20 * k)}vw, ${Math.ceil(320 * k)}px)`;
+};
 
 export default function Services() {
   const { enquire } = useUI();
@@ -19,6 +27,8 @@ export default function Services() {
   const [peekOn, setPeekOn] = useState(false);
   const [peekImg, setPeekImg] = useState<string | null>(null);
   useCentreActive(CENTRE);
+  // the hover photographs sit in a fixed layer, so they would load with the first screen; wait for idle
+  const peekReady = useAfterLoad() || peekOn;
 
   // the photograph eases after the cursor
   useEffect(() => {
@@ -68,7 +78,7 @@ export default function Services() {
               <span className="go lk">Enquire</span>
               <span className="th" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.image} alt="" loading="lazy" />
+                <img {...img(s.image, thumbSizes(s.image))} alt="" loading="lazy" />
               </span>
             </button>
           </li>
@@ -91,7 +101,7 @@ export default function Services() {
           >
             <div className="fig">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={o.image} alt={o.alt} loading="lazy" />
+              <img {...img(o.image, "(max-width: 1199px) 100vw, 36vw")} alt={o.alt} loading="lazy" />
             </div>
             <h3>{o.title}</h3>
             <p>{o.body}</p>
@@ -103,7 +113,12 @@ export default function Services() {
       <div className={`peek${peekOn ? " on" : ""}`} ref={peek} aria-hidden="true">
         {services.map((s) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={s.name} className={peekImg === s.image ? "on" : undefined} src={s.image} alt="" />
+          <img
+            key={s.name}
+            className={peekImg === s.image ? "on" : undefined}
+            {...(peekReady ? img(s.image, peekSizes(s.image)) : {})}
+            alt=""
+          />
         ))}
       </div>
     </section>

@@ -17,6 +17,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import { hero } from "@/content/site";
 import { useUI } from "@/lib/ui";
+import { img } from "@/lib/img";
 import {
   BP,
   MARK_ANCHOR,
@@ -302,8 +303,15 @@ export default function Hero() {
               // eslint-disable-next-line @next/next/no-img-element
               <img key={src} className="fl" src={src} alt="" />
             ))}
+            {/* drawn at 106% and scaled up to ~1.1 while it moves; sizes covers the cover-crop and the scale */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={photo} className="photo" src={hero.image} alt={hero.alt} fetchPriority="high" />
+            <img
+              ref={photo}
+              className="photo"
+              {...img(hero.image, "max(117vw, 208vh)")}
+              alt={hero.alt}
+              fetchPriority="high"
+            />
             <div className="veil" ref={veil} />
           </div>
           <h1 className="name" aria-label="Beyond Spaces">

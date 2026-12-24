@@ -84,3 +84,16 @@ const out = path.join(root, "src/app/opengraph-image.jpg");
 const info = await sharp(pngFile).resize(W, H).jpeg({ quality: 86, mozjpeg: true }).toFile(out);
 await rm(tmp, { recursive: true, force: true });
 console.log(`Wrote ${path.relative(root, out)} (${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB)`);
+
+// Home-screen icon for iPhones/iPads (and the logo in the structured data): the charcoal monogram
+// on the site's ivory, 180x180 as Apple asks.
+const icon = path.join(root, "public/images/brand/apple-touch-icon.png");
+const mark = await sharp(path.join(root, "public/images/brand/mono-charcoal.svg"), { density: 300 })
+  .resize({ width: 124, height: 124, fit: "contain", background: "#00000000" })
+  .png()
+  .toBuffer();
+await sharp({ create: { width: 180, height: 180, channels: 4, background: "#F5F1EE" } })
+  .composite([{ input: mark, gravity: "centre" }])
+  .png()
+  .toFile(icon);
+console.log(`Wrote ${path.relative(root, icon)}`);

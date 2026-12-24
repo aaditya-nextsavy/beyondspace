@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/enquiry": ["./email-templates/**/*", "./public/images/email/**/*"],
   },
+  // Photographs and films keep their file names when replaced, so browsers keep them for a day and
+  // may show a stored copy for up to a week while they check for a newer one in the background.
+  async headers() {
+    return [
+      {
+        source: "/images/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

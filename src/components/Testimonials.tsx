@@ -9,6 +9,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { testimonials as Q } from "@/content/site";
 import { useUI } from "@/lib/ui";
 import { MARK_ANCHOR, MARK_AR, ease2 } from "@/lib/motion";
+import { img } from "@/lib/img";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -30,10 +31,26 @@ export default function Testimonials() {
   const qiRef = useRef(qi);
   qiRef.current = qi;
 
-  // change of testimonial: media cross-fades, counter rolls, quote fades out and words rise back in
+  // the films (and their posters) load only once the section is within a screen of the viewport
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => setNear(e.isIntersecting)), {
+      rootMargin: "100% 0px",
+    });
+    io.observe(section.current!);
+    return () => io.disconnect();
+  }, []);
+
+  // the current testimonial's film plays while the section is near; the rest stay paused
   useEffect(() => {
     const vids = [...media.current!.querySelectorAll("video")];
-    vids.forEach((v) => (v.dataset.i === String(qi) ? ((v.preload = "auto"), v.play().catch(() => {})) : v.pause()));
+    vids.forEach((v) =>
+      near && v.dataset.i === String(qi) ? ((v.preload = "auto"), v.play().catch(() => {})) : v.pause(),
+    );
+  }, [qi, near]);
+
+  // change of testimonial: media cross-fades, counter rolls, quote fades out and words rise back in
+  useEffect(() => {
     state.current.qt = 0;
     const nt = pad(qi + 1),
       el = cur.current!;
@@ -161,7 +178,7 @@ export default function Testimonials() {
                     data-i={i}
                     className={`vm${i === qi ? " on" : ""}`}
                     src={t.film}
-                    poster={t.image}
+                    poster={near ? t.image : undefined}
                     muted
                     loop
                     playsInline
@@ -169,7 +186,13 @@ export default function Testimonials() {
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={t.name} className={`vm${i === qi ? " on" : ""}`} src={t.image} alt="" loading="lazy" />
+                  <img
+                    key={t.name}
+                    className={`vm${i === qi ? " on" : ""}`}
+                    {...img(t.image, "(max-width: 600px) 100vw, 560px")}
+                    alt=""
+                    loading="lazy"
+                  />
                 ),
               )}
             </div>
