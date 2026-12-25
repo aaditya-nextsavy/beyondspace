@@ -61,7 +61,16 @@ export const viewport: Viewport = { themeColor: "#F5F1EE", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
+    // suppressHydrationWarning: the head script may add "seen" to <html> before React hydrates
+    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* the loader has already played this session (cookie set in components/Hero.tsx): hide it before first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(document.cookie.split("; ").indexOf("bs_intro=1")>-1)document.documentElement.classList.add("seen")`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

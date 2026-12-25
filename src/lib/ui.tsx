@@ -38,6 +38,9 @@ export const useUI = () => {
 
 const SWAP_MS = 650; // closing one drawer before the next slides in
 
+/** slow start, steady middle, soft landing: section jumps glide rather than flick */
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
 /** `intro`: the home page opens with the loader; other pages (privacy, terms, 404) start open. */
 export function UIProvider({ children, intro = true }: { children: React.ReactNode; intro?: boolean }) {
   const [drawer, setDrawer] = useState<DrawerId | null>(null);
@@ -102,8 +105,15 @@ export function UIProvider({ children, intro = true }: { children: React.ReactNo
   );
 
   const scrollToSection = useCallback((id: SectionId) => {
-    const go = (y: number) =>
-      lenis.current ? lenis.current.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: "smooth" });
+    // Lenis' default easing is expo-out: ~90% of the distance lands in the first instant,
+    // which reads as a flick. Ease in and out instead, and give longer trips more time.
+    const go = (y: number) => {
+      const l = lenis.current;
+      if (!l) return scrollTo({ top: y, behavior: "smooth" });
+      const screens = Math.abs(y - l.scroll) / innerHeight;
+      const duration = Math.min(3.2, Math.max(1.1, 0.9 + Math.sqrt(screens) * 0.55));
+      l.scrollTo(y, { duration, easing: easeInOutCubic });
+    };
     const track = document.getElementById("top");
     if (id === "top") return go(0);
     // on another page, home sections are a page load away

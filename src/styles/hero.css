@@ -22,6 +22,11 @@ body.open .mark,
 body.open .count {
   opacity: 0;
 }
+/* the loader already played this session (see app/layout.tsx): never show its marks */
+html.seen .mark,
+html.seen .count {
+  display: none;
+}
 
 /* page shifts a little when a drawer is pulled */
 .page {
@@ -52,7 +57,8 @@ body.drawn .page {
   mask-repeat: no-repeat;
   will-change: clip-path;
 }
-.lens.unmasked {
+.lens.unmasked,
+html.seen .lens {
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -78,7 +84,8 @@ body.drawn .page {
   filter: none;
   will-change: transform;
 }
-.photo.on {
+.photo.on,
+html.seen .photo {
   opacity: 1;
 }
 .veil {

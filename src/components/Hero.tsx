@@ -35,6 +35,17 @@ import {
 const WORD_1 = "Beyond";
 const WORD_2 = "Spaces";
 const LOADER_MS = 2600;
+
+/**
+ * The loader plays once per browser session. A session cookie (no expiry) is shared by every
+ * tab and cleared when the browser closes; sessionStorage would not cover new tabs.
+ * The head script in app/layout.tsx reads the same cookie to hide the loader before first paint.
+ */
+const INTRO_COOKIE = "bs_intro"; // keep in step with the head script in app/layout.tsx
+const introSeen = () => document.cookie.split("; ").includes(`${INTRO_COOKIE}=1`);
+const markIntroSeen = () => {
+  document.cookie = `${INTRO_COOKIE}=1; path=/; SameSite=Lax`;
+};
 const OPEN_MS = 1700;
 
 export default function Hero() {
@@ -51,8 +62,10 @@ export default function Hero() {
 
   useEffect(() => {
     const reduce = prefersReducedMotion();
-    // reduced motion, or arriving from another page with a section in the address: no loader
-    const skip = reduce || location.hash.length > 1;
+    // no loader for reduced motion, for arriving from another page with a section in the address,
+    // or once it has played this browser session (refreshes, new and duplicated tabs all skip it)
+    const skip = reduce || location.hash.length > 1 || introSeen();
+    if (!skip) markIntroSeen();
     const touch = isTouch();
     const L = lens.current!,
       PH = photo.current!,
