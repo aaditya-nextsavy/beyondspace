@@ -27,6 +27,14 @@ html.seen .mark,
 html.seen .count {
   display: none;
 }
+/* a refresh part-way down the home page: hidden until Hero.tsx has put it back where it was,
+   then a soft fade in (instead of a flash of the top of the page and a jump) */
+html.restoring body {
+  opacity: 0;
+}
+html.seen body {
+  transition: opacity 0.35s;
+}
 
 /* page shifts a little when a drawer is pulled */
 .page {

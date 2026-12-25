@@ -150,6 +150,12 @@ export default function Hero() {
         placeLens();
       }
     };
+    // a refresh further down the page (see the head script in app/layout.tsx): go back to where the
+    // visitor was before anything shows. Runs before Lenis starts (UIProvider's effect runs after this one).
+    const root = document.documentElement;
+    const restoring = root.classList.contains("restoring");
+    if (restoring) scrollTo(0, Number(root.dataset.y) || 0);
+
     if (skip) {
       PH.classList.add("on");
       openUp();
@@ -188,13 +194,21 @@ export default function Hero() {
     }
 
     // ---- scroll story
+    let first = true;
     const loop = (t: number) => {
       if (!nat) measure();
       const [n1, n2] = nat!;
       const intro = opened ? (reduce ? 1 : clamp((t - introT) / 1600)) : 0;
       const max = TR.offsetHeight - innerHeight,
         raw = clamp(-TR.getBoundingClientRect().top / max);
-      prog += (raw - prog) * (reduce ? 1 : 0.09);
+      // the first frame starts where the page already is, so nothing (the menu above all)
+      // sweeps into place after a refresh part-way down
+      prog = first || reduce ? raw : prog + (raw - prog) * 0.09;
+      if (first && restoring) {
+        // everything is placed: show the page (after one more frame, so the menu has drawn too)
+        raf(() => raf(() => root.classList.remove("restoring")));
+      }
+      first = false;
       const a = ease2(clamp(prog / 0.3)),
         b = ease2(clamp((prog - 0.04) / 0.32)),
         c = ease2(clamp((prog - 0.46) / 0.26)),

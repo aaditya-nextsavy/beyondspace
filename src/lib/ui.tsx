@@ -77,7 +77,9 @@ export function UIProvider({ children, intro = true }: { children: React.ReactNo
     const l = lenis.current;
     const locked = !opened || drawer !== null;
     if (l) locked ? l.stop() : l.start();
-    document.documentElement.style.overflow = !opened ? "hidden" : "";
+    // no loader this session ("seen", app/layout.tsx): don't lock, or a phone may lose its place on refresh
+    const html = document.documentElement;
+    html.style.overflow = !opened && !html.classList.contains("seen") ? "hidden" : "";
     document.body.classList.toggle("drawn", drawer !== null);
   }, [opened, drawer]);
 

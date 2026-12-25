@@ -205,14 +205,25 @@
   .track {
     height: 380vh;
   }
+  /* one screen: scrolling passes the gallery by; only a drag moves the photographs (WorkGallery.tsx) */
   .wtrack {
-    height: 340vh;
+    height: 100vh;
+    height: 100svh;
   }
   .whead {
     top: calc(46px + 5vh);
   }
+  /* the caption sits just under the centred photograph instead of at the foot of the screen.
+     WorkGallery.tsx on phones: card width min(64vw, 300px), height = width / 0.78, centred 5% below
+     the middle and scaled 1.1 → its bottom edge is 55svh + min(45.1vw, 211.5px) */
   .wfoot {
     grid-template-columns: 1fr;
+    top: calc(55svh + min(45.1vw, 211.5px) + 18px);
+    bottom: auto;
+  }
+  /* no progress bar on phones: the row moves only by dragging */
+  .wbar {
+    display: none;
   }
   .wfoot > span:first-child,
   .whint {
@@ -367,15 +378,16 @@
     gap: 5vh 6vw;
     margin-top: 5vh;
   }
+  /* "Spaces" sits straight under "Beyond" (same order: source order keeps Beyond first) */
   .mfoot .w2 {
-    order: 5;
+    order: 1;
     align-self: flex-end;
-    margin: 6vh -1.5vw 0 0;
+    margin: 1.5vh -1.5vw 0 0;
   }
   .mbase {
     order: 6;
     position: static;
-    margin-top: 2vh;
+    margin-top: 7vh;
     gap: 16px;
   }
   /* drawers fill the screen */

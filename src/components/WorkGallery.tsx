@@ -2,9 +2,11 @@
 /**
  * Selected Work: a curved, draggable WebGL gallery.
  *
- * The section is a 420vh track (340vh on phones) with a sticky stage. Scrolling the track moves
- * the row of photographs sideways; dragging adds to it with inertia; clicking a photograph brings it
- * to the centre. Photographs bend away on a curve, sit in a warm grey at the edges and come into full
+ * Desktop: the section is a 420vh track with a sticky stage. Scrolling the track moves the row of
+ * photographs sideways and fills the progress bar; dragging moves the row on its own (with inertia,
+ * looping round endlessly) without touching the bar. Phones: the section is one screen tall and only
+ * a drag moves the row, from the first photograph to the last, settling on one; the bar follows it.
+ * Clicking or tapping a photograph brings it to the centre. Photographs bend away on a curve, sit in a warm grey at the edges and come into full
  * colour near the centre or under the cursor, where a soft ripple follows the pointer.
  * Each photograph wipes in from the top the first time the section is seen.
  *
@@ -14,7 +16,6 @@ import { useEffect, useRef } from "react";
 import { work } from "@/content/site";
 import { BP, clamp, ease2 } from "@/lib/motion";
 import { afterLoad } from "@/lib/img";
-import { useUI } from "@/lib/ui";
 
 const VERT = /* glsl */ `
 uniform float uCurve, uViewW, uVel; varying vec2 vUv; varying float vX;
@@ -50,7 +51,6 @@ export default function WorkGallery() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const catRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLElement>(null);
-  const { lenis } = useUI();
 
   useEffect(() => {
     let disposed = false;
@@ -166,7 +166,7 @@ export default function WorkGallery() {
         addEventListener("resize", size);
 
         let off = 0,
-          dragWp = 0,
+          dragOff = 0, // px the row has been dragged, on top of where scrolling puts it
           dragV = 0,
           vel = 0,
           down = false,
@@ -192,30 +192,32 @@ export default function WorkGallery() {
         );
         io.observe(wst);
 
-        // Dragging drives the same thing scrolling does: the page's position inside the 420vh track.
-        // So the progress bar follows, and the row stops at the first and last photograph.
-        // wp is 0..1 through the track; one unit of wp moves the row by (n - 1) steps.
-        const trackRange = () => wtrack.offsetHeight - innerHeight;
-        const trackWp = () => -wtrack.getBoundingClientRect().top / trackRange();
-        const pinned = () => {
-          const p = trackWp();
-          return p >= -0.001 && p <= 1.001;
+        // Two ways to move the row, kept apart:
+        //  desktop: scrolling the 420vh track moves it and fills the progress bar; dragging adds its own
+        //           offset (dragOff) on top, loops round endlessly and leaves the bar and the page alone.
+        //  phones:  the track is one screen tall (responsive.css), so scrolling just passes by; only a drag
+        //           moves the row, from the first photograph to the last (no loop), and the bar follows it.
+        const mobileMQ = matchMedia(`(max-width: ${BP.mobile - 1}px)`);
+        let mob = mobileMQ.matches;
+        const span = () => (work.length - 1) * step; // row travel from the first photograph to the last
+        const clampMob = (v: number) => Math.max(-span(), Math.min(0, v));
+        const onMode = () => {
+          mob = mobileMQ.matches;
+          dragOff = 0;
+          dragV = 0;
         };
-        const scrollToWp = (wp: number, smooth = false) => {
-          const y = scrollY + wtrack.getBoundingClientRect().top + clamp(wp) * trackRange();
-          const l = lenis.current;
-          if (l) l.scrollTo(y, smooth ? { duration: 1.1 } : { immediate: true });
-          else scrollTo({ top: y, behavior: smooth ? "smooth" : "instant" });
-        };
-        // drag pixels → wp (the 1.3 keeps the old drag feel: the row moves a little faster than the cursor)
-        const pxToWp = (dx: number) => (dx * 1.3) / ((work.length - 1) * step);
+        mobileMQ.addEventListener("change", onMode);
+        // the 1.3 keeps the old drag feel: the row moves a little faster than the finger or cursor
+        const DRAG = 1.3;
 
         const onDown = (e: PointerEvent) => {
           down = true;
           lx = e.clientX;
           moved = 0;
           dragV = 0;
-          dragWp = clamp(trackWp());
+          // a tap has no hover before it: aim at what is under the finger
+          const r = cv.getBoundingClientRect();
+          pm.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
           cv.classList.add("grab");
           cv.setPointerCapture(e.pointerId);
         };
@@ -227,22 +229,26 @@ export default function WorkGallery() {
             lx = e.clientX;
             moved += Math.abs(dx);
             dragV = dx;
-            // only while the gallery is pinned, so a drag never jumps the page into the section
-            if (pinned()) {
-              dragWp = clamp(dragWp - pxToWp(dx));
-              scrollToWp(dragWp);
-            }
+            dragOff += dx * DRAG;
+            if (mob) dragOff = clampMob(dragOff);
           }
         };
         const onUp = () => {
           down = false;
           cv.classList.remove("grab");
-          // click → bring that photograph to the centre (as far as the ends allow)
-          if (moved < 6 && hovered && pinned()) {
+          // click or tap → bring that photograph to the centre
+          if (moved < 6 && hovered) {
             dragV = 0;
-            // photograph i sits in the centre at wp = i / (n - 1)
-            scrollToWp((hovered.userData.i as number) / (work.length - 1), true);
+            const i = hovered.userData.i as number;
+            if (mob) dragOff = -i * step;
+            else dragOff -= wrap(i * step + scrollOff() + dragOff); // the nearest way round
           }
+        };
+        // a phone that starts scrolling the page vertically takes the gesture over: no click, no glide
+        const onCancel = () => {
+          down = false;
+          dragV = 0;
+          cv.classList.remove("grab");
         };
         // a wheel or key scroll takes over from any glide left over after a drag
         const stopGlide = () => (dragV = 0);
@@ -252,9 +258,17 @@ export default function WorkGallery() {
         cv.addEventListener("pointerdown", onDown);
         cv.addEventListener("pointermove", onMove);
         cv.addEventListener("pointerup", onUp);
+        cv.addEventListener("pointercancel", onCancel);
         cv.addEventListener("pointerleave", onLeave);
 
-        const wrap = (v: number) => ((((v + total / 2) % total) + total) % total) - total / 2;
+        function wrap(v: number) {
+          return ((((v + total / 2) % total) + total) % total) - total / 2;
+        }
+        // desktop: where scrolling alone puts the row (wp is 0..1 through the track)
+        const trackWp = () => clamp(-wtrack.getBoundingClientRect().top / (wtrack.offsetHeight - innerHeight));
+        function scrollOff() {
+          return mob ? 0 : -trackWp() * span();
+        }
         const clamp1 = (x: number) => Math.max(-1, Math.min(1, x));
         // the caption under the gallery rolls to the category of the photograph in the centre
         let catBusy = false,
@@ -295,18 +309,26 @@ export default function WorkGallery() {
         const frame = (t: number) => {
           id = requestAnimationFrame(frame);
           if (!visible) return;
-          const max = wtrack.offsetHeight - innerHeight,
-            wp = clamp(-wtrack.getBoundingClientRect().top / max);
-          wbar.style.transform = `scaleX(${wp})`;
-          // after a drag, the row glides on and slows down; it stops dead at either end
-          if (!down && Math.abs(dragV) > 0.3 && pinned()) {
-            dragWp = clamp(dragWp - pxToWp(dragV));
-            scrollToWp(dragWp);
-            dragV = dragWp <= 0 || dragWp >= 1 ? 0 : dragV * 0.92;
+          // after a drag, the row glides on and slows down
+          if (!down && Math.abs(dragV) > 0.3) {
+            dragOff += dragV * DRAG;
+            dragV *= 0.92;
+            if (mob) {
+              const c = clampMob(dragOff);
+              if (c !== dragOff) dragV = 0; // stops dead at either end
+              dragOff = c;
+            }
+          } else if (!down && mob) {
+            // phones: once the glide is spent, settle on the nearest photograph
+            dragV = 0;
+            dragOff = clampMob(Math.round(dragOff / step) * step);
           }
-          const tgt = -wp * (work.length - 1) * step,
+          const tgt = scrollOff() + dragOff,
             prev = off;
           off += (tgt - off) * 0.085;
+          // the bar shows scrolling on desktop, and where the drag has got to on phones
+          const bar = mob ? clamp(-off / span()) : trackWp();
+          wbar.style.transform = `scaleX(${bar})`;
           vel += (clamp1((off - prev) / 60) - vel) * 0.12;
           ray.setFromCamera(pm, cam);
           const hit = ray.intersectObjects(meshes)[0];
@@ -316,7 +338,8 @@ export default function WorkGallery() {
           meshes.forEach((m) => {
             const u = (m.material as InstanceType<typeof THREE.ShaderMaterial>).uniforms,
               i = m.userData.i as number;
-            const x = wrap(i * step + off);
+            // desktop loops round endlessly; phones run from the first photograph to the last
+            const x = mob ? i * step + off : wrap(i * step + off);
             m.position.x = x;
             const n = Math.abs(x) / VW;
             m.position.y = -VH * 0.05;
@@ -353,7 +376,9 @@ export default function WorkGallery() {
           cv.removeEventListener("pointerdown", onDown);
           cv.removeEventListener("pointermove", onMove);
           cv.removeEventListener("pointerup", onUp);
+          cv.removeEventListener("pointercancel", onCancel);
           cv.removeEventListener("pointerleave", onLeave);
+          mobileMQ.removeEventListener("change", onMode);
           meshes.forEach((m) => {
             (m.material as InstanceType<typeof THREE.ShaderMaterial>).dispose();
           });
@@ -367,7 +392,7 @@ export default function WorkGallery() {
       cancelIdle();
       cleanup();
     };
-  }, [lenis]);
+  }, []);
 
   return (
     <section className="work" id="work" aria-label="Selected Work">

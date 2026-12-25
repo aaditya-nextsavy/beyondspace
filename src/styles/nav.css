@@ -55,6 +55,11 @@ body.open .rule {
 body.open .rule::after {
   transform: scaleX(1);
 }
+/* the loader already played this session: the menu is simply there, no fade or line draw */
+html.seen .rule,
+html.seen .rule::after {
+  transition: none;
+}
 .rule a {
   position: relative;
   display: flex;

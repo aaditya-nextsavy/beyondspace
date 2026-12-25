@@ -57,6 +57,22 @@ export const metadata: Metadata = {
   robots: indexable() ? { index: true, follow: true } : { index: false, follow: false },
 };
 
+const HEAD_SCRIPT = `(function(){
+var d=document.documentElement,home=location.pathname==="/";
+if(home)addEventListener("pagehide",function(){try{sessionStorage.setItem("bs_y",String(scrollY))}catch(e){}});
+if(document.cookie.split("; ").indexOf("bs_intro=1")<0)return;
+d.classList.add("seen");
+if(!home||location.hash)return;
+try{
+var n=performance.getEntriesByType("navigation")[0],y=+sessionStorage.getItem("bs_y");
+if(!n||(n.type!=="reload"&&n.type!=="back_forward")||!(y>0))return;
+history.scrollRestoration="manual";
+d.dataset.y=String(y);
+d.classList.add("restoring");
+setTimeout(function(){d.classList.remove("restoring")},2500);
+}catch(e){}
+})()`;
+
 export const viewport: Viewport = { themeColor: "#F5F1EE", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -64,12 +80,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // suppressHydrationWarning: the head script may add "seen" to <html> before React hydrates
     <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
-        {/* the loader has already played this session (cookie set in components/Hero.tsx): hide it before first paint */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `if(document.cookie.split("; ").indexOf("bs_intro=1")>-1)document.documentElement.classList.add("seen")`,
-          }}
-        />
+        {/* Runs before first paint. If the loader has already played this session (cookie set in
+            components/Hero.tsx), hide it. On a refresh or back/forward of the home page, the scroll
+            position is restored by Hero.tsx instead of the browser (which, on phones, paints the top
+            of the page first and then jumps): the page stays hidden ("restoring") until it is in place. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body>{children}</body>
     </html>
