@@ -35,6 +35,7 @@ export default function Drawer({ id, label, className = "", bodyClassName = "", 
       opener.current = opener.current ?? (document.activeElement as HTMLElement | null);
       items.forEach((e, i) => (e.style.transitionDelay = `${0.35 + i * 0.08}s`));
       d.querySelector(".dbody")!.scrollTop = 0;
+      d.scrollTop = 0; // on phones the enquiry drawer scrolls as a whole (responsive.css)
       const t = setTimeout(() => d.focus({ preventScroll: true }), 400);
       return () => clearTimeout(t);
     }
@@ -56,6 +57,7 @@ export default function Drawer({ id, label, className = "", bodyClassName = "", 
       aria-label={label}
       aria-hidden={!on}
       inert={!on}
+      data-lenis-prevent
     >
       <div className="dbar">
         <span>{label}</span>

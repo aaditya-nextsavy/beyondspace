@@ -346,6 +346,8 @@
     order: 3;
     position: static;
     display: grid;
+    /* undo the tablet flex-start: on a grid it shrinks the column to its text, cutting the lines short */
+    justify-content: stretch;
     gap: 0;
     padding: 0;
     border: 0;
@@ -392,6 +394,23 @@
     margin: 0 var(--g);
     flex-direction: column;
     gap: 8px;
+  }
+  /* the enquiry drawer scrolls as one: the contact line follows the form (after Send and the
+     reCAPTCHA note) instead of staying pinned, and the bar with Close stays at the top */
+  .drawer.enq {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .drawer.enq .dbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+  }
+  .drawer.enq .dbody {
+    flex: 1 0 auto;
+    overflow: visible;
+    padding-bottom: 5vh;
   }
   .story h2 {
     font-size: clamp(32px, 9.2vw, 40px);

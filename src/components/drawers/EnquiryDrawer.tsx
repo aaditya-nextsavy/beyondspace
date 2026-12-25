@@ -111,21 +111,44 @@ type Fields = { name: string; email: string; phone: string; city: string; messag
 const EMPTY: Fields = { name: "", email: "", phone: "", city: "", message: "" };
 
 export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: string }) {
-  const { reason, setReason, enquiryKey, closeDrawer } = useUI();
+  const { drawer, reason, setReason, enquiryKey, closeDrawer } = useUI();
   const [f, setF] = useState<Fields>(EMPTY);
   const [bad, setBad] = useState<{ name?: boolean; email?: boolean }>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [sentName, setSentName] = useState("");
+  const nameIn = useRef<HTMLInputElement>(null);
+  const emailIn = useRef<HTMLInputElement>(null);
 
-  // a fresh enquiry after a sent one starts with a clean form
   const statusNow = useRef(status);
   statusNow.current = status;
-  useEffect(() => {
-    if (statusNow.current !== "sent") return;
+  const reset = () => {
     setF(EMPTY);
     setBad({});
     setStatus("idle");
+  };
+
+  // a fresh enquiry after a sent one starts with a clean form
+  useEffect(() => {
+    if (statusNow.current === "sent") reset();
   }, [enquiryKey]);
+
+  // closing the drawer discards the form: what was typed and any error marks.
+  // Cleared once it has slid out (1.1s, drawers.css) so nothing visibly empties on the way;
+  // an enquiry still sending is left alone so its result can land.
+  const isOpen = drawer === "enquire";
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (isOpen) {
+      wasOpen.current = true;
+      return;
+    }
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    const t = setTimeout(() => {
+      if (statusNow.current !== "sending") reset();
+    }, 1100);
+    return () => clearTimeout(t);
+  }, [isOpen]);
 
   const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((v) => ({ ...v, [k]: e.target.value }));
@@ -134,7 +157,15 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
     e.preventDefault();
     const b = { name: !f.name.trim(), email: !/^\S+@\S+\.\S+$/.test(f.email) };
     setBad(b);
-    if (b.name || b.email) return;
+    if (b.name || b.email) {
+      // bring the first field that needs attention into view (its line and label turn red)
+      const first = (b.name ? nameIn : emailIn).current;
+      if (first) {
+        first.closest(".f")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        first.focus({ preventScroll: true });
+      }
+      return;
+    }
     setStatus("sending");
     try {
       const recaptchaToken = await getRecaptchaToken(recaptchaSiteKey, "enquiry");
@@ -170,6 +201,7 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
             </span>
           </label>
           <input
+            ref={nameIn}
             id="nm"
             autoComplete="name"
             required
@@ -186,6 +218,7 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
             </span>
           </label>
           <input
+            ref={emailIn}
             id="em"
             type="email"
             autoComplete="email"
