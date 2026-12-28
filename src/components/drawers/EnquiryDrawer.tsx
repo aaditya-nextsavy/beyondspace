@@ -155,7 +155,8 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const b = { name: !f.name.trim(), email: !/^\S+@\S+\.\S+$/.test(f.email) };
+    // a name needs at least 3 letters: "a", "ab", "a b" or "..." are not accepted
+    const b = { name: (f.name.match(/\p{L}/gu) ?? []).length < 3, email: !/^\S+@\S+\.\S+$/.test(f.email) };
     setBad(b);
     if (b.name || b.email) {
       // bring the first field that needs attention into view (its line and label turn red)
@@ -205,6 +206,7 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
             id="nm"
             autoComplete="name"
             required
+            minLength={3}
             aria-invalid={bad.name || undefined}
             value={f.name}
             onChange={set("name")}

@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     message: str("message", 4000),
     receivedAt: new Date().toISOString(),
   };
-  if (!enquiry.name || !/^\S+@\S+\.\S+$/.test(enquiry.email) || !(enquiry.reason in enquiryReasons)) {
+  if ((enquiry.name.match(/\p{L}/gu) ?? []).length < 3 || !/^\S+@\S+\.\S+$/.test(enquiry.email) || !(enquiry.reason in enquiryReasons)) {
     return NextResponse.json({ ok: false, error: "Missing or invalid fields" }, { status: 422 });
   }
 
