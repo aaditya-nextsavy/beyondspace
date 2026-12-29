@@ -7,7 +7,8 @@
  * last and settles on one.
  * Clicking or tapping a photograph brings it to the centre. Photographs bend away on a curve, sit in a warm grey at the edges and come into full
  * colour near the centre or under the cursor, where a soft ripple follows the pointer.
- * Each photograph wipes in from the top the first time the section is seen.
+ * Each photograph wipes in from the top the first time the section is seen. Until its file has loaded
+ * it shows as a cream gradient with a slow sheen, then the photograph fades in over it.
  *
  * three.js is loaded on demand. Without WebGL the section falls back to a plain grid (.nogl).
  */
@@ -27,7 +28,7 @@ void main(){
 }`;
 
 const FRAG = /* glsl */ `
-uniform sampler2D uTex; uniform float uImgAR, uPlaneAR, uHover, uReveal, uTime, uCardGrey; uniform vec2 uMouse;
+uniform sampler2D uTex; uniform float uImgAR, uPlaneAR, uHover, uReveal, uTime, uCardGrey, uLoaded; uniform vec2 uMouse;
 varying vec2 vUv; varying float vX;
 void main(){
   vec2 uv = vUv; if (uv.y > uReveal) discard;                       // wipe-in from the top
@@ -42,6 +43,13 @@ void main(){
   if (uCardGrey >= 0.) k = uCardGrey;                               // phones: the whole card at once
   k = max(k * (1. - uHover), 0.);                                    // full colour under the cursor
   col = mix(col, grey, k * .92);                                     // warm grey towards the edges
+  if (uLoaded < 1.) {                                                // skeleton until the photograph loads
+    vec3 cream = mix(vec3(.851, .808, .757), vec3(.925, .898, .863), clamp(uv.y * .75 + uv.x * .25, 0., 1.));
+    float p = fract(uTime * .45) * 2.2 - .6;                         // the sheen crosses the card on a slant
+    float sheen = 1. - smoothstep(0., .42, abs(uv.x + (uv.y - .5) * .35 - p));
+    cream = mix(cream, vec3(.973, .957, .937), sheen * .7);
+    col = mix(cream, col, uLoaded);
+  }
   float edge = smoothstep(0., .012, uReveal - uv.y); col = mix(vec3(.961, .945, .933), col, edge);
   gl_FragColor = vec4(col, 1.);
 }`;
@@ -115,6 +123,7 @@ export default function WorkGallery() {
             uViewW: { value: 1440 },
             uVel: { value: 0 },
             uCardGrey: { value: -1 },
+            uLoaded: { value: 0 },
           };
           loader.load(src, (t) => {
             t.minFilter = THREE.LinearFilter;
@@ -126,7 +135,7 @@ export default function WorkGallery() {
             geo,
             new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG }),
           );
-          m.userData = { i, hover: 0, rev: 0, t0: 0 };
+          m.userData = { i, hover: 0, rev: 0, t0: 0, tLoad: 0 };
           scene.add(m);
           return m;
         });
@@ -299,8 +308,10 @@ export default function WorkGallery() {
             m.userData.hover += (h - m.userData.hover) * 0.08;
             u.uHover.value = m.userData.hover;
             if (hit && m === hovered && hit.uv) u.uMouse.value.copy(hit.uv);
-            // wipe in once seen and loaded: a photograph still loading would show as a black card
-            if (revealed && !m.userData.t0 && u.uTex.value) m.userData.t0 = t;
+            if (revealed && !m.userData.t0) m.userData.t0 = t;
+            // the photograph fades in over its skeleton once loaded
+            if (u.uTex.value && !m.userData.tLoad) m.userData.tLoad = t;
+            if (m.userData.tLoad) u.uLoaded.value = ease2(clamp((t - m.userData.tLoad) / 700));
             if (m.userData.t0) {
               const dl = Math.min(n, 1) * 500 + i * 20;
               m.userData.rev = ease2(clamp((t - m.userData.t0 - dl) / 1300));

@@ -190,7 +190,7 @@ export const footer = {
   enquire: [
     { label: "Projects", reason: "Interior & Spatial Design" },
     { label: "Procurement", reason: "Bespoke Procurement" },
-    { label: "Exports", reason: "Exports" },
+    { label: "Global exports", reason: "Exports" },
     { label: "Collaborations", reason: "Collaboration" },
   ] satisfies { label: string; reason: EnquiryReason }[],
 };
@@ -218,10 +218,10 @@ export const sections = [
   { id: "services", label: "Services" },
   { id: "voices", label: "Clients" },
 ] as const;
-/** The footer's Explore column: the menu plus Offerings. */
+/** The footer's Explore column: the menu plus the offerings, under their on-page heading. */
 export const footerSections = [
   ...sections.slice(0, 3),
-  { id: "offerings", label: "Offerings" },
+  { id: "offerings", label: "Beyond design" },
   ...sections.slice(3),
 ] as const;
 export type SectionId = (typeof footerSections)[number]["id"] | "top";
