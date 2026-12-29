@@ -204,16 +204,11 @@
   /* only as tall as its content; scrolling passes the gallery by and a drag moves the photographs.
      72px (clears the docked menu) + 44px title + 32px gap + photograph + 40px below it.
      The photograph matches WorkGallery.tsx: width min(64vw, 300px), height = width / 0.78, scaled 1.1 */
-  .wtrack,
   .wstage {
     height: calc(188px + min(90.3vw, 423px));
   }
   .whead {
     top: 72px;
-  }
-  /* no progress bar on phones: the row moves only by dragging */
-  .wbar {
-    display: none;
   }
   .wfoot {
     display: none;

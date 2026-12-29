@@ -114,7 +114,7 @@ Fonts: `--f-display` Bodoni Moda (weight 500, optical size set per use with `fon
   - .58–.82: the About line lights word by word.
 
   The nav reads `heroMotion` to ride up and dock.
-- **Selected Work**: a 680vh track with a sticky WebGL stage (only as tall as its content on phones, where only a drag moves the row). The scroll position, plus drag with inertia, moves the row. Click a photograph to centre it. The shaders are commented in `WorkGallery.tsx`. Without WebGL it falls back to a grid (`.nogl`).
+- **Selected Work**: a WebGL stage only as tall as its content. Scrolling passes it by; only a drag (with inertia) moves the row, looping endlessly on desktop and tablets, first to last on phones. Click a photograph to centre it. The shaders are commented in `WorkGallery.tsx`. Without WebGL it falls back to a grid (`.nogl`).
 - **Drawers**: About, Enquire, and Menu (phones). They slide from the right over a blurred shade and the page behind never moves (Lenis stops). Opening a second drawer closes the first, then slides the next in. Focus moves in and returns to the opener; Escape closes.
 - **Enquiry**: every Enquire link calls `enquire(reason)`, which prefills the reason and sets the drawer title (`enquiryReasons` in `content/site.ts`).
 - **Reduced motion**: with `prefers-reduced-motion`, there's no loader, no smooth scroll, and the scroll story jumps instead of easing.

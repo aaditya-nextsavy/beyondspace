@@ -2,10 +2,9 @@
 /**
  * Selected Work: a curved, draggable WebGL gallery.
  *
- * Desktop: the section is a 680vh track with a sticky stage. Scrolling the track moves the row of
- * photographs sideways and fills the progress bar; dragging moves the row on its own (with inertia,
- * looping round endlessly) without touching the bar. Phones: the section is only as tall as its content and only
- * a drag moves the row, from the first photograph to the last, settling on one; the bar follows it.
+ * The section is only as tall as its content and scrolls by like any other. Only a drag moves the row, with
+ * inertia. Desktop and tablets: it loops round endlessly. Phones: it runs from the first photograph to the
+ * last and settles on one.
  * Clicking or tapping a photograph brings it to the centre. Photographs bend away on a curve, sit in a warm grey at the edges and come into full
  * colour near the centre or under the cursor, where a soft ripple follows the pointer.
  * Each photograph wipes in from the top the first time the section is seen.
@@ -40,17 +39,17 @@ void main(){
   vec3 col = texture2D(uTex, c).rgb;
   float g = dot(col, vec3(.299, .587, .114)); vec3 grey = mix(vec3(g), vec3(.961, .945, .933), .22);
   float k = smoothstep(.06, .34, abs(vX));
-  if (uCardGrey >= 0.) k = uCardGrey; // phones: the whole card at once k = max(k * (1. - uHover), 0.);
+  if (uCardGrey >= 0.) k = uCardGrey;                               // phones: the whole card at once
+  k = max(k * (1. - uHover), 0.);                                    // full colour under the cursor
   col = mix(col, grey, k * .92);                                     // warm grey towards the edges
   float edge = smoothstep(0., .012, uReveal - uv.y); col = mix(vec3(.961, .945, .933), col, edge);
   gl_FragColor = vec4(col, 1.);
 }`;
 
 export default function WorkGallery() {
-  const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const barRef = useRef<HTMLElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let disposed = false;
@@ -81,16 +80,15 @@ export default function WorkGallery() {
     const near = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && start(), {
       rootMargin: "200% 0px",
     });
-    near.observe(trackRef.current!);
+    near.observe(stageRef.current!);
     const cancelIdle = afterLoad(start);
 
     const boot = () =>
       import("three").then((THREE) => {
         if (disposed) return;
-        const wtrack = trackRef.current!,
-          wst = stageRef.current!,
+        const wst = stageRef.current!,
           cv = canvasRef.current!,
-          wbar = barRef.current!;
+          head = headRef.current!;
         const renderer = new THREE.WebGLRenderer({
           canvas: cv,
           alpha: true,
@@ -133,6 +131,9 @@ export default function WorkGallery() {
           return m;
         });
 
+        // desktop and tablets: space above and below the centre photograph, matching .wstage in work.css
+        const HEAD_GAP = 40,
+          FOOT = 88;
         let VW = 1,
           VH = 1,
           cw = 300,
@@ -146,7 +147,8 @@ export default function WorkGallery() {
           cam.aspect = VW / VH;
           cam.fov = (2 * Math.atan(VH / 2 / cam.position.z) * 180) / Math.PI;
           cam.updateProjectionMatrix();
-          ch = Math.min(VH * 0.5, 520);
+          // what the stage (work.css) leaves under the title; the centre photograph is enlarged 1.1 times
+          ch = Math.max(120, (VH - head.offsetTop - head.offsetHeight - HEAD_GAP - FOOT) / 1.1);
           cw = ch * 0.78;
           if (VW < BP.mobile) {
             cw = Math.min(VW * 0.64, 300);
@@ -166,7 +168,7 @@ export default function WorkGallery() {
         addEventListener("resize", size);
 
         let off = 0,
-          dragOff = 0, // px the row has been dragged, on top of where scrolling puts it
+          dragOff = 0, // px the row has been dragged
           dragV = 0,
           vel = 0,
           down = false,
@@ -181,21 +183,18 @@ export default function WorkGallery() {
           (es) =>
             es.forEach((e) => {
               visible = e.isIntersecting;
-              if (visible && !revealed) {
+              // wait until the photographs, not just the space above the title, are coming into view
+              if (e.intersectionRatio >= 0.2 && !revealed) {
                 revealed = true;
-                const t0 = performance.now();
-                meshes.forEach((m) => (m.userData.t0 = t0));
               }
             }),
-          { threshold: 0.01 },
+          { threshold: [0.01, 0.2] },
         );
         io.observe(wst);
 
-        // Two ways to move the row, kept apart:
-        //  desktop: scrolling the 680vh track moves it and fills the progress bar; dragging adds its own
-        //           offset (dragOff) on top, loops round endlessly and leaves the bar and the page alone.
-        //  phones:  the track is as tall as its content (responsive.css), so scrolling just passes by; only a drag
-        //           moves the row, from the first photograph to the last (no loop), and the bar follows it.
+        // Only a drag moves the row; scrolling just passes the section by.
+        //  desktop and tablets: loops round endlessly.
+        //  phones: from the first photograph to the last (no loop).
         const mobileMQ = matchMedia(`(max-width: ${BP.mobile - 1}px)`);
         let mob = mobileMQ.matches;
         const span = () => (work.length - 1) * step; // row travel from the first photograph to the last
@@ -240,7 +239,7 @@ export default function WorkGallery() {
             dragV = 0;
             const i = hovered.userData.i as number;
             if (mob) dragOff = -i * step;
-            else dragOff -= wrap(i * step + scrollOff() + dragOff); // the nearest way round
+            else dragOff -= wrap(i * step + dragOff); // the nearest way round
           }
         };
         // a phone that starts scrolling the page vertically takes the gesture over: no click, no glide
@@ -249,10 +248,6 @@ export default function WorkGallery() {
           dragV = 0;
           cv.classList.remove("grab");
         };
-        // a wheel or key scroll takes over from any glide left over after a drag
-        const stopGlide = () => (dragV = 0);
-        addEventListener("wheel", stopGlide, { passive: true });
-        addEventListener("keydown", stopGlide);
         const onLeave = () => pm.set(-9, -9);
         cv.addEventListener("pointerdown", onDown);
         cv.addEventListener("pointermove", onMove);
@@ -262,11 +257,6 @@ export default function WorkGallery() {
 
         function wrap(v: number) {
           return ((((v + total / 2) % total) + total) % total) - total / 2;
-        }
-        // desktop: where scrolling alone puts the row (wp is 0..1 through the track)
-        const trackWp = () => clamp(-wtrack.getBoundingClientRect().top / (wtrack.offsetHeight - innerHeight));
-        function scrollOff() {
-          return mob ? 0 : -trackWp() * span();
         }
         const clamp1 = (x: number) => Math.max(-1, Math.min(1, x));
 
@@ -288,12 +278,8 @@ export default function WorkGallery() {
             dragV = 0;
             dragOff = clampMob(Math.round(dragOff / step) * step);
           }
-          const tgt = scrollOff() + dragOff,
-            prev = off;
-          off += (tgt - off) * 0.085;
-          // the bar shows scrolling on desktop, and where the drag has got to on phones
-          const bar = mob ? clamp(-off / span()) : trackWp();
-          wbar.style.transform = `scaleX(${bar})`;
+          const prev = off;
+          off += (dragOff - off) * 0.085;
           vel += (clamp1((off - prev) / 60) - vel) * 0.12;
           ray.setFromCamera(pm, cam);
           const hit = ray.intersectObjects(meshes)[0];
@@ -305,14 +291,16 @@ export default function WorkGallery() {
             const x = mob ? i * step + off : wrap(i * step + off);
             m.position.x = x;
             const n = Math.abs(x) / VW;
-            // phones: the enlarged photograph ends 40px above the foot of the stage (responsive.css)
-            m.position.y = mob ? -VH / 2 + 40 + ch * 0.55 : -VH * 0.05;
+            // the enlarged photograph ends this far above the foot of the stage (work.css, responsive.css)
+            m.position.y = -VH / 2 + (mob ? 40 : FOOT) + ch * 0.55;
             const sc = 1 + 0.1 * Math.max(0, 1 - n * 2.6);
             m.scale.set(cw * sc, ch * sc, 1);
             const h = m === hovered && !down ? 1 : 0;
             m.userData.hover += (h - m.userData.hover) * 0.08;
             u.uHover.value = m.userData.hover;
             if (hit && m === hovered && hit.uv) u.uMouse.value.copy(hit.uv);
+            // wipe in once seen and loaded: a photograph still loading would show as a black card
+            if (revealed && !m.userData.t0 && u.uTex.value) m.userData.t0 = t;
             if (m.userData.t0) {
               const dl = Math.min(n, 1) * 500 + i * 20;
               m.userData.rev = ease2(clamp((t - m.userData.t0 - dl) / 1300));
@@ -334,8 +322,6 @@ export default function WorkGallery() {
           cancelAnimationFrame(id);
           io.disconnect();
           removeEventListener("resize", size);
-          removeEventListener("wheel", stopGlide);
-          removeEventListener("keydown", stopGlide);
           cv.removeEventListener("pointerdown", onDown);
           cv.removeEventListener("pointermove", onMove);
           cv.removeEventListener("pointerup", onUp);
@@ -359,18 +345,14 @@ export default function WorkGallery() {
 
   return (
     <section className="work" id="work" aria-label="Selected Work">
-      <div className="wtrack" ref={trackRef}>
+      <div className="wtrack">
         <div className="wstage" ref={stageRef}>
-          <div className="whead">
+          <div className="whead" ref={headRef}>
             <h2 className="ttl">Selected Work</h2>
           </div>
-          <canvas ref={canvasRef} aria-label="Gallery of selected interiors. Scroll or drag to move through it." />
+          <canvas ref={canvasRef} aria-label="Gallery of selected interiors. Drag to move through it." />
           <div className="wfoot">
-            <span />
-            <span className="tag whint">Scroll or drag</span>
-          </div>
-          <div className="wbar">
-            <i ref={barRef} />
+            <span className="tag">Drag to explore</span>
           </div>
         </div>
       </div>

@@ -149,3 +149,12 @@ two bar lines after it, with:
 ### 3. `src/styles/work.css`
 
 No changes were made here.
+
+## Later change (29 Dec 2026): no pinned scroll on desktop
+
+The "now" section above is out of date for desktop. The section no longer sticks: `.wstage` is only as tall as its
+content, scrolling passes it by, only a drag moves the row (endless loop), and the progress bar is gone.
+Just before this, desktop used: `.wtrack { height: 680vh }`, a sticky 100vh `.wstage`, a `.wbar` progress bar, and
+`scrollOff() = -trackWp() * span()` added to `dragOff`, with
+`trackWp() = clamp(-wtrack.getBoundingClientRect().top / (wtrack.offsetHeight - innerHeight))`.
+`.svc` top padding was 22vh (now 10vh).

@@ -1,7 +1,7 @@
 /* Services ledger and offerings cards. The row photograph and the Enquire disc are in responsive.css. */
 /* services and offerings — one ledger in two parts */
 .svc {
-  padding: 22vh var(--g) 16vh;
+  padding: 10vh var(--g) 16vh;
 }
 .svh {
   display: flex;

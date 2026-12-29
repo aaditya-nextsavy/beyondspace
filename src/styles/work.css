@@ -1,13 +1,11 @@
-/* Selected Work: sticky stage around the WebGL canvas, hint, progress bar, no-WebGL grid. */
+/* Selected Work: stage around the WebGL canvas, hint, no-WebGL grid. */
 /* selected work — a curved, draggable WebGL gallery */
-.wtrack {
-  height: 680vh;
-  position: relative;
-}
+/* only as tall as its content: 100px (clears the docked menu) + title + 40px gap + photograph
+   (min(50vh, 520px), enlarged 1.1 times in the centre) + 88px below it for the hint.
+   WorkGallery.tsx sizes the photographs from this height: keep its HEAD_GAP and FOOT in step */
 .wstage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  position: relative;
+  height: calc(228px + clamp(44px, 5.4vw, 88px) + min(55vh, 572px));
   overflow: hidden;
 }
 .wstage canvas {
@@ -26,43 +24,19 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(46px + 6vh);
+  top: 100px;
   text-align: center;
   z-index: 2;
   pointer-events: none;
 }
 .wfoot {
   position: absolute;
-  left: var(--g);
-  right: var(--g);
-  bottom: 4.5vh;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  text-align: center;
   z-index: 2;
   pointer-events: none;
-}
-.whint {
-  justify-self: end;
-}
-.wbar {
-  position: absolute;
-  left: var(--g);
-  right: var(--g);
-  bottom: calc(4.5vh - 14px);
-  height: 1px;
-  background: var(--line);
-  z-index: 2;
-}
-.wbar i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 1px;
-  width: 100%;
-  background: var(--ink);
-  transform-origin: left;
-  transform: scaleX(0);
 }
 .gridfb {
   display: none;
