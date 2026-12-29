@@ -3,49 +3,57 @@
 const P = (n: string) => `/images/projects/${n}.webp`;
 
 export const contact = {
-  email: "hello@beyondspaces.in",
-  phoneDisplay: "+91 98765 43212",
-  phoneHref: "tel:+919876543212",
-  whatsapp: "https://wa.me/919876543212",
-  address: "Studio address, City", // TODO: client to supply
+  email: "enquiry.beyondspaces@gmail.com",
+  phoneDisplay: "+91 79846 43502",
+  phoneHref: "tel:+917984643502",
+  whatsapp: "https://wa.me/917984643502",
   timeZone: "Asia/Kolkata",
   social: {
     instagram: "#", // TODO
-    linkedin: "#", // TODO
-    pinterest: "#", // TODO
   },
 };
 
 export const hero = {
-  image: P("hero-bedroom"),
-  alt: "A calm bedroom in warm ivory, with a gloss wardrobe, a gallery of framed prints and soft cove lighting",
+  image: P("hero-living"),
+  alt: "A cream living room with a curved sofa, a sculpted table and an arched doorway",
   /** rooms that flick inside the monogram while the loader counts to 100 */
   loaderImages: ["1-1", "10-4", "12-2", "2-3", "23", "3-4", "5-3", "7-2", "16"].map(P),
-  about: "An interior & spatial design studio led by Krupa Shah — rooms, objects and everything between.",
+  about: "An interior & spatial design practice led by Krupa Shah — rooms, objects and everything between.",
 };
 
-export type WorkItem = { src: string; category: string };
-export const work: WorkItem[] = [
-  { src: P("23"), category: "Living" },
-  { src: P("12-2"), category: "Bedroom" },
-  { src: P("25"), category: "Kitchen" },
-  { src: P("1-3"), category: "Dining" },
-  { src: P("16"), category: "Kids' room" },
-  { src: P("3-3"), category: "Foyer" },
-  { src: P("22"), category: "Living" },
-  { src: P("11-1"), category: "Bedroom" },
-  { src: P("6-3"), category: "Entrance" },
-  { src: P("7-2"), category: "Bedroom" },
-  { src: P("14"), category: "Dining" },
-  { src: P("6"), category: "Wardrobe" },
-];
+/** Selected Work, in order. Photographs only: the gallery doesn't name the rooms. */
+export const work: string[] = [
+  "23",
+  "12-2",
+  "25",
+  "1-3",
+  "16",
+  "20",
+  "22",
+  "11-1",
+  "10-4",
+  "3-4",
+  "14",
+  "6",
+  "5-3",
+  "7-2",
+  "18",
+  "3-3",
+  "2-3",
+  "1-1",
+  "21",
+  "6-3",
+  "5",
+  "7-3",
+  "8-2",
+].map(P);
 
 /** The reasons offered in the enquiry form, and the drawer title each one sets. */
 export const enquiryReasons = {
   "General Enquiry": "Start a conversation",
   "Interior & Spatial Design": "Discuss your project",
   "Turnkey Project": "Discuss your project",
-  "3D Design": "Discuss your project",
+  "3D Visualisation": "Discuss your project",
   "Project Management": "Discuss your project",
   "Bespoke Procurement": "Enquire for procurement",
   Exports: "Enquire for exports",
@@ -53,28 +61,53 @@ export const enquiryReasons = {
 } as const;
 export type EnquiryReason = keyof typeof enquiryReasons;
 
-export type Service = { name: string; image: string; reason: EnquiryReason };
+export type Service = { name: string; body: string; image: string; reason: EnquiryReason };
 export const services: Service[] = [
-  { name: "Interior design", image: P("5-3"), reason: "Interior & Spatial Design" },
-  { name: "Spatial design", image: P("18"), reason: "Interior & Spatial Design" },
-  { name: "Turnkey solutions", image: P("1-1"), reason: "Turnkey Project" },
-  { name: "3D design", image: P("3d-sketch"), reason: "3D Design" },
-  { name: "Project management", image: "/images/placeholders/project-management.webp", reason: "Project Management" },
+  {
+    name: "Interior design",
+    body: "Thoughtful interiors shaped around the way people live, work and experience spaces.",
+    image: P("5-3"),
+    reason: "Interior & Spatial Design",
+  },
+  {
+    name: "Spatial design",
+    body: "Planning and shaping environments with a focus on flow, function and architectural character.",
+    image: P("18"),
+    reason: "Interior & Spatial Design",
+  },
+  {
+    name: "Turnkey solutions",
+    body: "From concept to completion, bringing design, materials, vendors and execution together.",
+    image: P("1-1"),
+    reason: "Turnkey Project",
+  },
+  {
+    name: "3D visualisation",
+    body: "Translating design concepts into detailed visual experiences before execution.",
+    image: P("3d-sketch"),
+    reason: "3D Visualisation",
+  },
+  {
+    name: "Project management",
+    body: "Coordinating people, materials, timelines and execution to maintain design intent throughout the project.",
+    image: "/images/placeholders/project-management.webp",
+    reason: "Project Management",
+  },
 ];
 
 export type Offering = { title: string; body: string; image: string; alt: string; link: string; reason: EnquiryReason };
 export const offerings: Offering[] = [
   {
     title: "Bespoke procurement",
-    body: "Furniture, art and styling, sourced and placed with care for each project.",
-    image: "/images/placeholders/bespoke-procurement.webp",
-    alt: "A curated selection of furniture, lighting and objects",
+    body: "Curated furniture, furnishings, lighting and objects, thoughtfully sourced to complement each space.",
+    image: "/images/placeholders/procurement-armchair.webp",
+    alt: "A walnut armchair with an indigo seat beside a turned-wood stool",
     link: "Enquire for procurement",
     reason: "Bespoke Procurement",
   },
   {
-    title: "Exports",
-    body: "Furniture, soft furnishings and handicrafts, crafted in India for homes abroad.",
+    title: "Global exports",
+    body: "Indian craftsmanship, textiles and thoughtfully designed products, brought to homes in international markets.",
     image: "/images/placeholders/exports.webp",
     alt: "Hand block-printing a textile",
     link: "Enquire for exports",
@@ -82,7 +115,7 @@ export const offerings: Offering[] = [
   },
   {
     title: "Artist collaborations",
-    body: "Site-specific work made together with artists, shaped around each space.",
+    body: "Working with independent artists, makers and craftspeople to create distinctive, meaningful elements for spaces.",
     image: P("10-4"),
     alt: "A hand-painted mural above an upholstered headboard",
     link: "Let's collaborate",
@@ -153,7 +186,7 @@ export const invite = {
 
 export const footer = {
   lensImages: [P("hero-bedroom"), P("23"), P("25"), P("8-2"), P("16")],
-  line: "An interior and spatial design studio, led by Krupa Shah.",
+  line: "An interior and spatial design practice, led by Krupa Shah.",
   enquire: [
     { label: "Projects", reason: "Interior & Spatial Design" },
     { label: "Procurement", reason: "Bespoke Procurement" },
@@ -178,14 +211,20 @@ export const story = {
   signature: { name: "Krupa Shah", role: "Founder, Beyond Spaces" },
 };
 
-/** In-page sections. `studio` scrolls to the end of the hero where the About line is lit. */
+/** The menu, in order. `studio` scrolls to the end of the hero where the About line is lit. */
 export const sections = [
-  { id: "studio", label: "Studio" },
-  { id: "services", label: "Services" },
+  { id: "studio", label: "About" },
   { id: "work", label: "Work" },
-  { id: "offerings", label: "Offerings" },
+  { id: "services", label: "Services" },
+  { id: "voices", label: "Clients" },
 ] as const;
-export type SectionId = (typeof sections)[number]["id"] | "top";
+/** The footer's Explore column: the menu plus Offerings. */
+export const footerSections = [
+  ...sections.slice(0, 3),
+  { id: "offerings", label: "Offerings" },
+  ...sections.slice(3),
+] as const;
+export type SectionId = (typeof footerSections)[number]["id"] | "top";
 
 /** 404: rooms whose names roll through the band, each with its photograph in the monogram. The reel lands on "404". */
 export const notFound = {

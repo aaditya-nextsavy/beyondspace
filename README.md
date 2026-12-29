@@ -45,7 +45,7 @@ src/
     Nav.tsx               the hairline menu (rides with the hero, then docks)
     Hero.tsx              loader + sticky scroll story
     WorkGallery.tsx       Selected Work, WebGL (three.js loaded on demand)
-    Services.tsx          services ledger + offerings + cursor-follow photo
+    Services.tsx          services ledger (row photo + Enquire cursor) + offerings
     Testimonials.tsx      quotes, films inside the monogram, film lightbox
     Invite.tsx            closing invitation
     Footer.tsx            the facade footer (Privacy and Terms links sit in its bottom row)
@@ -84,7 +84,7 @@ Mobile-first overrides live in `src/styles/responsive.css`; the same numbers are
 Two further switches are not width-based:
 
 - **Portrait** (`isPortrait()`: phones, or width/height < 0.85): the hero name parts top/bottom instead of left/right, and the hero frame is narrower.
-- **Touch** (`(hover: none)`): hover reveals become "in view" reveals. Services show a thumbnail per row and the row nearest the middle of the screen is active. Offerings come into colour the same way. The hero's clear patch drifts on its own. The orb doesn't chase the cursor.
+- **Touch** (`(hover: none)`): hover reveals become "in view" reveals. Each service row shows an Enquire link and the row nearest the middle of the screen is active. Offerings come into colour the same way. The hero's clear patch drifts on its own. The orb doesn't chase the cursor.
 
 ## Tokens
 
@@ -114,7 +114,7 @@ Fonts: `--f-display` Bodoni Moda (weight 500, optical size set per use with `fon
   - .58–.82: the About line lights word by word.
 
   The nav reads `heroMotion` to ride up and dock.
-- **Selected Work**: a 420vh track (340vh on phones) with a sticky WebGL stage. The scroll position, plus drag with inertia, moves the row. Click a photograph to centre it. The shaders are commented in `WorkGallery.tsx`. Without WebGL it falls back to a grid (`.nogl`).
+- **Selected Work**: a 680vh track with a sticky WebGL stage (only as tall as its content on phones, where only a drag moves the row). The scroll position, plus drag with inertia, moves the row. Click a photograph to centre it. The shaders are commented in `WorkGallery.tsx`. Without WebGL it falls back to a grid (`.nogl`).
 - **Drawers**: About, Enquire, and Menu (phones). They slide from the right over a blurred shade and the page behind never moves (Lenis stops). Opening a second drawer closes the first, then slides the next in. Focus moves in and returns to the opener; Escape closes.
 - **Enquiry**: every Enquire link calls `enquire(reason)`, which prefills the reason and sets the drawer title (`enquiryReasons` in `content/site.ts`).
 - **Reduced motion**: with `prefers-reduced-motion`, there's no loader, no smooth scroll, and the scroll story jumps instead of easing.
@@ -138,7 +138,7 @@ hasn't seen just has no `srcset` and still works.
 
 - `src/lib/seo.ts`: the public address (`SITE_URL`), per-page title, description, canonical URL, Open Graph and Twitter tags.
 - **Indexing follows the address.** With `SITE_URL` on `*.vercel.app` or `localhost`, every page says `noindex` and robots.txt lists no sitemap. Set `SITE_URL` to the client's domain at launch and the site becomes indexable. `ALLOW_INDEXING=true|false` overrides this.
-- `app/robots.ts`, `app/sitemap.ts` (add new pages to the sitemap), and schema.org JSON-LD for the studio in `app/page.tsx`. That JSON-LD reads `contact` from `site.ts`, so the real address, phone, email and social links appear there once they are filled in.
+- `app/robots.ts`, `app/sitemap.ts` (add new pages to the sitemap), and schema.org JSON-LD for the studio in `app/page.tsx`. That JSON-LD reads `contact` from `site.ts`, so the phone, email and social links appear there once they are filled in.
 - Share image `app/opengraph-image.jpg` and `public/images/brand/apple-touch-icon.png`: `node scripts/generate-og-image.mjs` (needs Chrome or Edge installed).
 
 ## Privacy, Terms and 404
@@ -162,7 +162,7 @@ hasn't seen just has no `srcset` and still works.
 
 - [ ] Replace `public/images/placeholders/*` (unlicensed stock from cosmos.so) with licensed or client images.
 - [ ] Replace testimonial portraits, films and words with real clients (they are placeholders).
-- [ ] Studio address, phone, Instagram / LinkedIn / Pinterest links (`contact` in `site.ts`).
+- [ ] Instagram link (`contact` in `site.ts`).
 - [ ] Hook up the enquiry form (above).
 - [ ] Replace every `<Ph>` placeholder in `content/legal.tsx` and have a lawyer review Privacy and Terms.
 - [ ] Set `SITE_URL` to the real domain (this switches indexing on), then verify it in Google Search Console and submit `/sitemap.xml`.

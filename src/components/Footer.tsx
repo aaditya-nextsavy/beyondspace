@@ -1,11 +1,11 @@
 "use client";
 /**
  * Footer: the facade again. "Beyond" top-left and "Spaces" bottom-right rise in letter by letter
- * when the footer comes into view; rooms turn inside a small monogram; the studio clock runs in IST.
- * Phones: a single column (word, studio card, contact rows, link columns, word, base line).
+ * when the footer comes into view; rooms turn inside a small monogram; the clock runs in IST.
+ * Phones: a single column (word, card, contact rows, link columns, word, base line).
  */
 import { useEffect, useRef, useState } from "react";
-import { contact, footer, sections } from "@/content/site";
+import { contact, footer, footerSections } from "@/content/site";
 import { useUI } from "@/lib/ui";
 import { img } from "@/lib/img";
 import Link from "next/link";
@@ -60,7 +60,6 @@ export default function Footer() {
         <a href={contact.phoneHref}>
           <Roll>{contact.phoneDisplay}</Roll>
         </a>
-        <span>{contact.address}</span>
         <a href={contact.social.instagram}>
           <Roll>Instagram</Roll>
         </a>
@@ -78,23 +77,18 @@ export default function Footer() {
         <p>{footer.line}</p>
         <span className="tag fclock">
           <i />
-          <span>Studio time</span>
+          <span>India</span>
           <span className="ftime">{time}</span>
         </span>
       </div>
       <div className="fcols">
         <div>
-          <span className="tag">Studio</span>
-          <a href="#studio" onClick={jump("studio")}>
-            About
-          </a>
-          {sections
-            .filter((s) => s.id !== "studio")
-            .map((s) => (
-              <a key={s.id} href={`#${s.id}`} onClick={jump(s.id)}>
-                {s.label}
-              </a>
-            ))}
+          <span className="tag">Explore</span>
+          {footerSections.map((s) => (
+            <a key={s.id} href={`#${s.id}`} onClick={jump(s.id)}>
+              {s.label}
+            </a>
+          ))}
         </div>
         <div>
           <span className="tag">Enquire</span>
@@ -107,8 +101,6 @@ export default function Footer() {
         <div>
           <span className="tag">Follow</span>
           <a href={contact.social.instagram}>Instagram</a>
-          <a href={contact.social.linkedin}>LinkedIn</a>
-          <a href={contact.social.pinterest}>Pinterest</a>
         </div>
       </div>
       <Word text="Spaces" className="w2" delay={0.15} />

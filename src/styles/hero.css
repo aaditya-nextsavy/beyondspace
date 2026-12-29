@@ -124,7 +124,7 @@ html.seen .photo {
   );
 }
 body.open .veil {
-  opacity: 0.5;
+  opacity: 0.2;
 }
 body.open .name {
   position: absolute;

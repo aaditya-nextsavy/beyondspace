@@ -45,7 +45,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 * { margin: 0; box-sizing: border-box; }
 html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #F5F1EE; color: #292621; }
 .card { display: grid; grid-template-columns: 600px 1fr; width: 100%; height: 100%; }
-.photo { position: relative; background: url(${url("public/images/projects/hero-bedroom.webp")}) 38% center / cover; }
+.photo { position: relative; background: url(${url("public/images/projects/hero-living.webp")}) 45% center / cover; }
 .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(41,38,33,0) 55%, rgba(41,38,33,.45)); }
 .photo svg { position: absolute; left: 44px; bottom: 40px; width: 92px; height: auto; z-index: 1; }
 .text { display: flex; flex-direction: column; justify-content: space-between; padding: 56px 64px 52px; }
@@ -57,7 +57,7 @@ p { font: 300 31px/1.25 BSSerif; color: #292621; max-width: 440px; margin-top: 2
 </style></head><body><div class="card">
 <div class="photo">${mono}</div>
 <div class="text">
-  <div class="tag">Interior &amp; spatial design studio</div>
+  <div class="tag">Interior &amp; spatial design practice</div>
   <div><h1>Beyond<br>Spaces</h1><p>Rooms, objects and everything between. Led by Krupa&nbsp;Shah.</p></div>
   <div><div class="rule"></div><div class="foot"><span>Design</span><span>Procurement</span><span>Exports</span></div></div>
 </div>

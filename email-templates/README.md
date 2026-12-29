@@ -23,7 +23,7 @@ Replace every `{{...}}` before sending.
 | `{{submittedAt}}` | studio | e.g. `23 Dec 2026, 10:45 AM IST` (the studio's time zone is `Asia/Kolkata`) |
 | `{{year}}` | confirmation | Current year |
 | `{{whatsappUrl}}` | confirmation | `contact.whatsapp` in `src/content/site.ts` |
-| `{{instagramUrl}}`, `{{linkedinUrl}}`, `{{pinterestUrl}}` | confirmation | `contact.social` in `src/content/site.ts` (still `#` placeholders there) |
+| `{{instagramUrl}}` | confirmation | `contact.social` in `src/content/site.ts` (still a `#` placeholder there) |
 
 **Escape user input.** HTML-escape `name`, `email`, `phone`, `city`, `reason` and `message` (`&`, `<`, `>`, `"`) before inserting them, then turn newlines in `message` into `<br />`.
 

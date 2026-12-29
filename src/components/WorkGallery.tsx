@@ -2,9 +2,9 @@
 /**
  * Selected Work: a curved, draggable WebGL gallery.
  *
- * Desktop: the section is a 420vh track with a sticky stage. Scrolling the track moves the row of
+ * Desktop: the section is a 680vh track with a sticky stage. Scrolling the track moves the row of
  * photographs sideways and fills the progress bar; dragging moves the row on its own (with inertia,
- * looping round endlessly) without touching the bar. Phones: the section is one screen tall and only
+ * looping round endlessly) without touching the bar. Phones: the section is only as tall as its content and only
  * a drag moves the row, from the first photograph to the last, settling on one; the bar follows it.
  * Clicking or tapping a photograph brings it to the centre. Photographs bend away on a curve, sit in a warm grey at the edges and come into full
  * colour near the centre or under the cursor, where a soft ripple follows the pointer.
@@ -28,7 +28,7 @@ void main(){
 }`;
 
 const FRAG = /* glsl */ `
-uniform sampler2D uTex; uniform float uImgAR, uPlaneAR, uHover, uReveal, uTime; uniform vec2 uMouse;
+uniform sampler2D uTex; uniform float uImgAR, uPlaneAR, uHover, uReveal, uTime, uCardGrey; uniform vec2 uMouse;
 varying vec2 vUv; varying float vX;
 void main(){
   vec2 uv = vUv; if (uv.y > uReveal) discard;                       // wipe-in from the top
@@ -39,7 +39,8 @@ void main(){
   c += dir * sin(d * 26. - uTime * 2.6) * .007 * uHover * smoothstep(.55, 0., d); // ripple under the cursor
   vec3 col = texture2D(uTex, c).rgb;
   float g = dot(col, vec3(.299, .587, .114)); vec3 grey = mix(vec3(g), vec3(.961, .945, .933), .22);
-  float k = smoothstep(.06, .34, abs(vX)); k = max(k * (1. - uHover), 0.);
+  float k = smoothstep(.06, .34, abs(vX));
+  if (uCardGrey >= 0.) k = uCardGrey; // phones: the whole card at once k = max(k * (1. - uHover), 0.);
   col = mix(col, grey, k * .92);                                     // warm grey towards the edges
   float edge = smoothstep(0., .012, uReveal - uv.y); col = mix(vec3(.961, .945, .933), col, edge);
   gl_FragColor = vec4(col, 1.);
@@ -49,7 +50,6 @@ export default function WorkGallery() {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const catRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export default function WorkGallery() {
       return;
     }
 
-    // three.js and the 12 textures are about 2 MB: fetch them once the section is within two screens,
+    // three.js and the 23 textures are about 4 MB: fetch them once the section is within two screens,
     // or once the page has loaded and is idle, whichever comes first, so they never compete with the hero
     let started = false;
     const start = () => {
@@ -90,7 +90,6 @@ export default function WorkGallery() {
         const wtrack = trackRef.current!,
           wst = stageRef.current!,
           cv = canvasRef.current!,
-          wcat = catRef.current!,
           wbar = barRef.current!;
         const renderer = new THREE.WebGLRenderer({
           canvas: cv,
@@ -105,7 +104,7 @@ export default function WorkGallery() {
         const geo = new THREE.PlaneGeometry(1, 1, 40, 40),
           loader = new THREE.TextureLoader();
         type U = Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
-        const meshes = work.map((w, i) => {
+        const meshes = work.map((src, i) => {
           const u: U = {
             uTex: { value: null },
             uImgAR: { value: 1 },
@@ -117,8 +116,9 @@ export default function WorkGallery() {
             uCurve: { value: 900 },
             uViewW: { value: 1440 },
             uVel: { value: 0 },
+            uCardGrey: { value: -1 },
           };
-          loader.load(w.src, (t) => {
+          loader.load(src, (t) => {
             t.minFilter = THREE.LinearFilter;
             t.generateMipmaps = false;
             u.uTex.value = t;
@@ -173,8 +173,7 @@ export default function WorkGallery() {
           lx = 0,
           moved = 0,
           visible = false,
-          revealed = false,
-          cur = -1;
+          revealed = false;
         let hovered: InstanceType<typeof THREE.Mesh> | null = null;
         const ray = new THREE.Raycaster(),
           pm = new THREE.Vector2(-9, -9);
@@ -193,9 +192,9 @@ export default function WorkGallery() {
         io.observe(wst);
 
         // Two ways to move the row, kept apart:
-        //  desktop: scrolling the 420vh track moves it and fills the progress bar; dragging adds its own
+        //  desktop: scrolling the 680vh track moves it and fills the progress bar; dragging adds its own
         //           offset (dragOff) on top, loops round endlessly and leaves the bar and the page alone.
-        //  phones:  the track is one screen tall (responsive.css), so scrolling just passes by; only a drag
+        //  phones:  the track is as tall as its content (responsive.css), so scrolling just passes by; only a drag
         //           moves the row, from the first photograph to the last (no loop), and the bar follows it.
         const mobileMQ = matchMedia(`(max-width: ${BP.mobile - 1}px)`);
         let mob = mobileMQ.matches;
@@ -270,40 +269,6 @@ export default function WorkGallery() {
           return mob ? 0 : -trackWp() * span();
         }
         const clamp1 = (x: number) => Math.max(-1, Math.min(1, x));
-        // the caption under the gallery rolls to the category of the photograph in the centre
-        let catBusy = false,
-          catWant = 0;
-        const setCat = (i: number) => {
-          if (i === cur) return;
-          cur = i;
-          catWant = i;
-          if (catBusy) return;
-          const sp = wcat.firstElementChild as HTMLElement;
-          catBusy = true;
-          sp.animate(
-            [
-              { opacity: 1, transform: "none" },
-              { opacity: 0, transform: "translateY(-35%)" },
-            ],
-            { duration: 200, easing: "ease-in", fill: "forwards" },
-          ).onfinish = () => {
-            sp.textContent = work[catWant].category;
-            sp.animate(
-              [
-                { opacity: 0, transform: "translateY(35%)" },
-                { opacity: 1, transform: "none" },
-              ],
-              { duration: 380, easing: "cubic-bezier(.2,.75,.1,1)", fill: "forwards" },
-            ).onfinish = () => {
-              catBusy = false;
-              if (work[catWant].category !== sp.textContent) {
-                const w = catWant;
-                cur = -1;
-                setCat(w);
-              }
-            };
-          };
-        };
 
         let id = 0;
         const frame = (t: number) => {
@@ -333,8 +298,6 @@ export default function WorkGallery() {
           ray.setFromCamera(pm, cam);
           const hit = ray.intersectObjects(meshes)[0];
           hovered = hit ? (hit.object as InstanceType<typeof THREE.Mesh>) : null;
-          let best = 1e9,
-            bi = 0;
           meshes.forEach((m) => {
             const u = (m.material as InstanceType<typeof THREE.ShaderMaterial>).uniforms,
               i = m.userData.i as number;
@@ -342,13 +305,10 @@ export default function WorkGallery() {
             const x = mob ? i * step + off : wrap(i * step + off);
             m.position.x = x;
             const n = Math.abs(x) / VW;
-            m.position.y = -VH * 0.05;
+            // phones: the enlarged photograph ends 40px above the foot of the stage (responsive.css)
+            m.position.y = mob ? -VH / 2 + 40 + ch * 0.55 : -VH * 0.05;
             const sc = 1 + 0.1 * Math.max(0, 1 - n * 2.6);
             m.scale.set(cw * sc, ch * sc, 1);
-            if (Math.abs(x) < best) {
-              best = Math.abs(x);
-              bi = i;
-            }
             const h = m === hovered && !down ? 1 : 0;
             m.userData.hover += (h - m.userData.hover) * 0.08;
             u.uHover.value = m.userData.hover;
@@ -360,9 +320,12 @@ export default function WorkGallery() {
             u.uReveal.value = m.userData.rev;
             u.uTime.value = t / 1000;
             u.uVel.value = vel;
+            // phones: the centre card nearly fills the screen, so greying by distance across the screen would
+            // reach its edges. Grey each card as a whole instead: none in the centre, full one card away.
+            const g = clamp((Math.abs(x) / step - 0.15) / 0.7);
+            u.uCardGrey.value = mob ? g * g * (3 - 2 * g) : -1;
             m.position.z = 40 * m.userData.hover;
           });
-          setCat(bi);
           renderer.render(scene, cam);
         };
         id = requestAnimationFrame(frame);
@@ -404,9 +367,6 @@ export default function WorkGallery() {
           <canvas ref={canvasRef} aria-label="Gallery of selected interiors. Scroll or drag to move through it." />
           <div className="wfoot">
             <span />
-            <span className="wcat" ref={catRef} aria-live="polite">
-              <span>{work[0].category}</span>
-            </span>
             <span className="tag whint">Scroll or drag</span>
           </div>
           <div className="wbar">
@@ -415,9 +375,9 @@ export default function WorkGallery() {
         </div>
       </div>
       <div className="gridfb">
-        {work.map((w) => (
+        {work.map((src) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={w.src} src={w.src} alt={`${w.category} interior`} loading="lazy" />
+          <img key={src} src={src} alt="An interior by Beyond Spaces" loading="lazy" />
         ))}
       </div>
     </section>

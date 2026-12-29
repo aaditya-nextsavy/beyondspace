@@ -8,8 +8,8 @@ export const metadata: Metadata = pageMetadata({ path: "/" });
 
 /**
  * Structured data (schema.org JSON-LD) so search engines know this is a design studio and who runs
- * it. Built from content/site.ts: once the client's address, phone, email and social links are in
- * there, this picks them up. Social links still set to "#" are left out.
+ * it. Built from content/site.ts: it picks up the phone, email and social links from
+ * there. Social links still set to "#" are left out.
  */
 function businessJsonLd() {
   const url = siteOrigin().href;
@@ -28,7 +28,7 @@ function businessJsonLd() {
         image: abs("/opengraph-image.jpg"),
         email: contact.email,
         telephone: contact.phoneHref.replace(/^tel:/, ""),
-        address: { "@type": "PostalAddress", streetAddress: contact.address, addressCountry: "IN" },
+        address: { "@type": "PostalAddress", addressCountry: "IN" },
         founder: { "@type": "Person", name: "Krupa Shah", jobTitle: "Founder" },
         ...(sameAs.length && { sameAs }),
       },

@@ -24,9 +24,9 @@ export function indexable(): boolean {
 }
 
 export const siteName = "Beyond Spaces";
-export const defaultTitle = "Beyond Spaces — Interior & spatial design studio";
+export const defaultTitle = "Beyond Spaces — Interior & spatial design practice";
 export const defaultDescription =
-  "An interior & spatial design studio led by Krupa Shah — rooms, objects and everything between.";
+  "An interior & spatial design practice led by Krupa Shah — rooms, objects and everything between.";
 
 /**
  * Metadata for one page. Next.js merges `openGraph` and `twitter` shallowly (a page's object

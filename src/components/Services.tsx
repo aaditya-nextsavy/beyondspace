@@ -1,59 +1,89 @@
 "use client";
 /**
  * Services and offerings: one ledger in two parts.
- * Desktop: hovering a service dims the others and a photograph follows the cursor (.peek);
- * hovering an offering card brings its photograph into colour.
- * Touch: each service row carries a thumbnail; the row / card in the middle of the screen is active.
- * Every row and card opens the enquiry drawer with its reason prefilled.
+ * Wide screens with a pointer: hovering a service dims the others, its photograph opens at the end of
+ * the row, and the cursor becomes a charcoal disc that says Enquire (.ecur, the same disc as Play in
+ * the testimonials). Narrower or touch screens: no photographs, every row carries an Enquire link.
+ * Hovering an offering card brings its photograph into colour. On touch, the row / card in the middle
+ * of the screen is active. Every row and card opens the enquiry drawer with its reason prefilled.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { offerings, services } from "@/content/site";
 import { useUI } from "@/lib/ui";
 import { useCentreActive } from "@/lib/useCentreActive";
-import { useAfterLoad } from "@/lib/useAfterLoad";
 import { coverScale, img } from "@/lib/img";
 
 const CENTRE = [".slist li", ".ex"];
-// both the touch thumbnail (≤96px) and the hover photo (20vw, ≤320px) are 4:5 frames
-const thumbSizes = (src: string) => `${Math.ceil(96 * coverScale(src, 0.8))}px`;
-const peekSizes = (src: string) => {
-  const k = coverScale(src, 0.8);
-  return `min(${Math.ceil(20 * k)}vw, ${Math.ceil(320 * k)}px)`;
+const WIDE = "(min-width: 1280px) and (hover: hover)"; // keep in step with responsive.css
+// a 4:5 frame, clamp(160px, 12.5vw, 240px) wide, drawn at up to 1.14 while it opens
+const thumbSizes = (src: string) => {
+  const k = 1.14 * coverScale(src, 0.8);
+  return `clamp(${Math.ceil(160 * k)}px, ${Math.ceil(12.5 * k)}vw, ${Math.ceil(240 * k)}px)`;
 };
 
 export default function Services() {
   const { enquire } = useUI();
-  const peek = useRef<HTMLDivElement>(null);
-  const [peekOn, setPeekOn] = useState(false);
-  const [peekImg, setPeekImg] = useState<string | null>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const disc = useRef<HTMLDivElement>(null);
   useCentreActive(CENTRE);
-  // the hover photographs sit in a fixed layer, so they would load with the first screen; wait for idle
-  const peekReady = useAfterLoad() || peekOn;
 
-  // the photograph eases after the cursor
+  // the Enquire disc eases after the cursor while it is over the list
   useEffect(() => {
-    const P = peek.current!;
-    let px = 0,
-      py = 0,
+    const L = list.current!,
+      D = disc.current!,
+      wide = matchMedia(WIDE);
+    let x = 0,
+      y = 0,
       tx = 0,
       ty = 0,
-      id = 0;
+      id = 0,
+      stopT: ReturnType<typeof setTimeout> | undefined;
+    const loop = () => {
+      x += (tx - x) * 0.2;
+      y += (ty - y) * 0.2;
+      D.style.transform = `translate3d(${x}px,${y}px,0)`;
+      id = requestAnimationFrame(loop);
+    };
+    const show = (e: PointerEvent) => {
+      if (!wide.matches) return;
+      clearTimeout(stopT);
+      x = tx = e.clientX;
+      y = ty = e.clientY;
+      D.classList.add("on");
+      if (!id) loop();
+    };
+    const hide = () => {
+      D.classList.remove("on");
+      clearTimeout(stopT);
+      // keep following until it has faded out
+      stopT = setTimeout(() => {
+        cancelAnimationFrame(id);
+        id = 0;
+      }, 600);
+    };
     const onMove = (e: PointerEvent) => {
+      // back over the list after a drawer closed on top of it
+      if (!D.classList.contains("on")) return show(e);
       tx = e.clientX;
       ty = e.clientY;
     };
-    const loop = () => {
-      px += (tx - px) * 0.14;
-      py += (ty - py) * 0.14;
-      P.style.left = `${px}px`;
-      P.style.top = `${py}px`;
-      id = requestAnimationFrame(loop);
-    };
-    addEventListener("pointermove", onMove);
-    id = requestAnimationFrame(loop);
+    const onDown = () => D.classList.add("down");
+    const onUp = () => D.classList.remove("down");
+    L.addEventListener("pointerenter", show);
+    L.addEventListener("pointermove", onMove);
+    L.addEventListener("pointerleave", hide);
+    L.addEventListener("pointerdown", onDown);
+    L.addEventListener("click", hide); // the enquiry drawer opens
+    addEventListener("pointerup", onUp);
     return () => {
       cancelAnimationFrame(id);
-      removeEventListener("pointermove", onMove);
+      clearTimeout(stopT);
+      L.removeEventListener("pointerenter", show);
+      L.removeEventListener("pointermove", onMove);
+      L.removeEventListener("pointerleave", hide);
+      L.removeEventListener("pointerdown", onDown);
+      L.removeEventListener("click", hide);
+      removeEventListener("pointerup", onUp);
     };
   }, []);
 
@@ -62,19 +92,12 @@ export default function Services() {
       <div className="svh">
         <span className="tag">(Services)</span>
       </div>
-      <ol className="slist">
+      <ol className="slist" ref={list}>
         {services.map((s) => (
           <li key={s.name}>
-            <button
-              type="button"
-              onClick={() => enquire(s.reason)}
-              onMouseEnter={() => {
-                setPeekImg(s.image);
-                setPeekOn(true);
-              }}
-              onMouseLeave={() => setPeekOn(false)}
-            >
+            <button type="button" onClick={() => enquire(s.reason)}>
               <span className="s">{s.name}</span>
+              <span className="d">{s.body}</span>
               <span className="go lk">Enquire</span>
               <span className="th" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -86,7 +109,7 @@ export default function Services() {
       </ol>
 
       <div className="sbreak" id="offerings">
-        <span className="tag">(Offerings)</span>
+        <span className="tag">(Beyond design)</span>
       </div>
       <div className="extras">
         {offerings.map((o) => (
@@ -110,16 +133,8 @@ export default function Services() {
         ))}
       </div>
 
-      <div className={`peek${peekOn ? " on" : ""}`} ref={peek} aria-hidden="true">
-        {services.map((s) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={s.name}
-            className={peekImg === s.image ? "on" : undefined}
-            {...(peekReady ? img(s.image, peekSizes(s.image)) : {})}
-            alt=""
-          />
-        ))}
+      <div className="ecur" ref={disc} aria-hidden="true">
+        Enquire
       </div>
     </section>
   );

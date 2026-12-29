@@ -79,6 +79,23 @@
       960
     ]
   ],
+  "/images/projects/20.webp": [
+    1448,
+    1086,
+    [
+      320,
+      640,
+      960
+    ]
+  ],
+  "/images/projects/21.webp": [
+    1086,
+    1448,
+    [
+      320,
+      640
+    ]
+  ],
   "/images/projects/22.webp": [
     1086,
     1448,
@@ -173,6 +190,14 @@
       960
     ]
   ],
+  "/images/projects/7-3.webp": [
+    1086,
+    1448,
+    [
+      320,
+      640
+    ]
+  ],
   "/images/projects/8-2.webp": [
     1448,
     1086,
@@ -185,6 +210,18 @@
   "/images/projects/hero-bedroom.webp": [
     3600,
     2027,
+    [
+      320,
+      640,
+      960,
+      1280,
+      1920,
+      2560
+    ]
+  ],
+  "/images/projects/hero-living.webp": [
+    3200,
+    1778,
     [
       320,
       640,
@@ -212,6 +249,15 @@
       640,
       960,
       1280
+    ]
+  ],
+  "/images/placeholders/procurement-armchair.webp": [
+    1280,
+    960,
+    [
+      320,
+      640,
+      960
     ]
   ],
   "/images/placeholders/project-management.webp": [

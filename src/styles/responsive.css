@@ -72,9 +72,6 @@
 }
 
 @media (max-width: 1199px) {
-  .slist .go {
-    display: none;
-  }
   .extras {
     grid-template-columns: 1fr;
     grid-template-rows: none;
@@ -178,8 +175,7 @@
     transform-origin: right bottom;
   }
   /* front page */
-  .stage,
-  .wstage {
+  .stage {
     height: 100vh;
     height: 100svh;
   }
@@ -205,33 +201,22 @@
   .track {
     height: 380vh;
   }
-  /* one screen: scrolling passes the gallery by; only a drag moves the photographs (WorkGallery.tsx) */
-  .wtrack {
-    height: 100vh;
-    height: 100svh;
+  /* only as tall as its content; scrolling passes the gallery by and a drag moves the photographs.
+     72px (clears the docked menu) + 44px title + 32px gap + photograph + 40px below it.
+     The photograph matches WorkGallery.tsx: width min(64vw, 300px), height = width / 0.78, scaled 1.1 */
+  .wtrack,
+  .wstage {
+    height: calc(188px + min(90.3vw, 423px));
   }
   .whead {
-    top: calc(46px + 5vh);
-  }
-  /* the caption sits just under the centred photograph instead of at the foot of the screen.
-     WorkGallery.tsx on phones: card width min(64vw, 300px), height = width / 0.78, centred 5% below
-     the middle and scaled 1.1 → its bottom edge is 55svh + min(45.1vw, 211.5px) */
-  .wfoot {
-    grid-template-columns: 1fr;
-    top: calc(55svh + min(45.1vw, 211.5px) + 18px);
-    bottom: auto;
+    top: 72px;
   }
   /* no progress bar on phones: the row moves only by dragging */
   .wbar {
     display: none;
   }
-  .wfoot > span:first-child,
-  .whint {
+  .wfoot {
     display: none;
-  }
-  .wcat {
-    min-width: 0;
-    justify-self: center;
   }
   .gridfb {
     grid-template-columns: 1fr 1fr;
@@ -240,13 +225,14 @@
   }
   /* services */
   .svc {
-    padding: 14vh var(--g) 10vh;
+    padding: 7vh var(--g) 10vh;
   }
   .slist button {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 14px;
-    padding: 1.8vh 0;
+    row-gap: 10px;
+    padding: 2.4vh 0;
+  }
+  .slist .d {
+    font-size: 13.5px;
   }
   .slist .s {
     font-size: clamp(26px, 7.4vw, 40px);
@@ -463,38 +449,15 @@
 
 /* touch screens: what hover reveals on desktop is revealed by scrolling into view */
 @media (hover: none) {
-  .peek {
-    display: none;
-  }
-  .slist .th {
-    display: block;
-    width: clamp(52px, 14vw, 96px);
-    aspect-ratio: 4/5;
-    overflow: hidden;
-    background: var(--grey);
-  }
-  .slist .th img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    filter: grayscale(1) contrast(0.92) brightness(1.06);
-    transform: scale(1.06);
-    transition:
-      filter 0.9s,
-      transform 1.2s var(--out);
-  }
   .slist button {
     color: var(--mute);
-    align-items: center;
-    column-gap: 16px;
   }
-  .slist li.act button {
+  .slist .d {
+    color: var(--stone);
+  }
+  .slist li.act button,
+  .slist li.act .d {
     color: var(--ink);
-  }
-  .slist li.act .th img {
-    filter: none;
-    transform: none;
   }
   .slist:hover button {
     color: inherit;
@@ -507,21 +470,105 @@
     transform: scale(1);
   }
 }
-@media (max-width: 767px) and (hover: hover) {
+/* services: on wide screens with a pointer, the row's photograph replaces the "Enquire" text and the cursor
+   says Enquire (Services.tsx); on narrower or touch screens every row carries a plain Enquire link */
+.ecur {
+  display: none;
+}
+@media (min-width: 1280px) and (hover: hover) {
+  .slist {
+    --tw: clamp(160px, 12.5vw, 240px);
+  }
+  .slist button {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) var(--tw);
+  }
+  .slist .s {
+    white-space: nowrap;
+  }
+  .slist .go {
+    display: none;
+  }
   .slist .th {
     display: block;
-    width: 52px;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: var(--tw);
     aspect-ratio: 4/5;
+    margin-top: calc(var(--tw) * -0.625);
     overflow: hidden;
+    background: var(--grey);
+    clip-path: inset(50% 0 50% 0);
+    transition: clip-path 0.9s var(--out);
+    pointer-events: none;
+    z-index: 3;
   }
   .slist .th img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transform: scale(1.14);
+    transition: transform 1.5s var(--out);
   }
-  .peek {
-    display: none;
+  .slist button:hover .th,
+  .slist button:focus-visible .th {
+    clip-path: inset(0 0 0 0);
+  }
+  .slist button:hover .th img,
+  .slist button:focus-visible .th img {
+    transform: none;
+  }
+  .slist,
+  .slist button {
+    cursor: none;
+  }
+  .ecur {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    left: -44px;
+    top: -44px;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font: 300 18px/1 var(--f-serif);
+    letter-spacing: -0.01em;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.35s,
+      scale 0.6s var(--out);
+  }
+  .ecur.on {
+    opacity: 1;
+    scale: 1;
+  }
+  .ecur.on.down {
+    scale: 0.9;
+  }
+}
+@media (max-width: 1279px), (hover: none) {
+  .slist .go {
+    opacity: 1;
+    transform: none;
+    white-space: nowrap;
+  }
+  .slist button {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 767px) {
+  .slist button {
+    grid-template-columns: 1fr;
+  }
+  .slist .go {
+    justify-self: start;
+    margin-top: 2px;
   }
 }
 

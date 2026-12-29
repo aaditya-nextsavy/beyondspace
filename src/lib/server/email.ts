@@ -126,8 +126,6 @@ export async function sendEnquiryEmails(enquiry: Enquiry, config: MailConfig) {
     year: String(new Date().getFullYear()),
     whatsappUrl: contact.whatsapp,
     instagramUrl: contact.social.instagram,
-    linkedinUrl: contact.social.linkedin,
-    pinterestUrl: contact.social.pinterest,
   });
 
   const transporter = nodemailer.createTransport({
@@ -169,7 +167,7 @@ export async function sendEnquiryEmails(enquiry: Enquiry, config: MailConfig) {
       `Dear ${enquiry.name},`,
       "",
       "Thank you for writing to Beyond Spaces.",
-      `We have received your enquiry about ${enquiry.reason}. The studio is reading the details you shared and will get back to you as soon as possible.`,
+      `We have received your enquiry about ${enquiry.reason}. We are reading the details you shared and will get back to you as soon as possible.`,
       "",
       "Warm regards,",
       "Krupa Shah",

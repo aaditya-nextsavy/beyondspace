@@ -21,9 +21,9 @@ export const privacy: LegalSection[] = [
     body: (
       <>
         <p>
-          Beyond Spaces is an interior and spatial design studio led by Krupa Shah, operated by{" "}
-          <Ph>[legal entity name]</Ph>, <Ph>[registered address]</Ph> (&quot;Beyond Spaces&quot;, &quot;the
-          studio&quot;, &quot;we&quot;, &quot;us&quot;).
+          Beyond Spaces is an interior and spatial design practice led by Krupa Shah, operated by{" "}
+          <Ph>[legal entity name]</Ph>, <Ph>[registered address]</Ph> (&quot;Beyond Spaces&quot;,
+          &quot;we&quot;, &quot;us&quot;).
         </p>
         <p>
           This policy explains what personal data we collect through this website and when you get in touch with us, why
@@ -175,7 +175,7 @@ export const privacy: LegalSection[] = [
     body: (
       <p>
         We follow reasonable security practices: the site is served only over an encrypted connection (HTTPS), access to
-        enquiries is limited to the people at the studio who need it, and we work with established providers. No system
+        enquiries is limited to the people at Beyond Spaces who need it, and we work with established providers. No system
         is completely secure, but if a breach affecting your data occurs, we will inform you and the authorities as the
         law requires.
       </p>
@@ -303,7 +303,7 @@ export const terms: LegalSection[] = [
     title: "Information on this website",
     body: (
       <p>
-        The content on this website is general information about our studio and our work. It is not professional advice
+        The content on this website is general information about our practice and our work. It is not professional advice
         for your particular space or project. Photographs and descriptions show completed or representative work and may
         include work delivered with partners. We may change, update or remove content at any time.
       </p>
@@ -402,7 +402,7 @@ export const terms: LegalSection[] = [
     body: (
       <div className="dcard">
         <div>
-          <span className="tag">Studio</span>
+          <span className="tag">Business</span>
           <span>
             Beyond Spaces, <Ph>[legal entity name]</Ph>
           </span>

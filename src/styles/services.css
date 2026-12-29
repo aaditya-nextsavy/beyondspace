@@ -1,4 +1,4 @@
-/* Services ledger, offerings cards, and the photograph that follows the cursor (peek). */
+/* Services ledger and offerings cards. The row photograph and the Enquire disc are in responsive.css. */
 /* services and offerings — one ledger in two parts */
 .svc {
   padding: 22vh var(--g) 16vh;
@@ -14,14 +14,16 @@
   border-top: 1px solid var(--line);
 }
 .slist li {
+  position: relative;
   border-bottom: 1px solid var(--line);
 }
 .slist button {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  padding: 2.2vh 0;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 92px;
+  column-gap: 4vw;
+  align-items: center;
+  padding: 2.6vh 0;
   text-align: left;
   transition:
     color 0.45s,
@@ -37,7 +39,14 @@
   font-variation-settings: "opsz" 18;
   letter-spacing: -0.02em;
 }
+.slist .d {
+  font: 400 14px/1.7 var(--f-sans);
+  color: #4a4540;
+  max-width: 38ch;
+  transition: color 0.45s;
+}
 .slist .go {
+  justify-self: end;
   font-size: 17px;
   opacity: 0;
   transform: translateX(-10px);
@@ -51,6 +60,12 @@
 .slist button:hover {
   color: var(--ink);
   padding-left: 1.5vw;
+}
+.slist:hover .d {
+  color: var(--mute);
+}
+.slist button:hover .d {
+  color: var(--ink);
 }
 .slist button:hover .go {
   opacity: 1;
@@ -138,36 +153,4 @@
   align-self: end;
   justify-self: start;
   margin-top: 8px;
-}
-.peek {
-  position: fixed;
-  z-index: 30;
-  left: 0;
-  top: 0;
-  width: 20vw;
-  max-width: 320px;
-  aspect-ratio: 4/5;
-  pointer-events: none;
-  overflow: hidden;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.86);
-  transition:
-    opacity 0.35s,
-    transform 0.55s var(--out);
-}
-.peek.on {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-.peek img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.peek img.on {
-  opacity: 1;
 }

@@ -5,7 +5,7 @@
  * The reason is a custom listbox (keyboard: ↑ ↓ Enter Space Esc).
  */
 import { useEffect, useRef, useState } from "react";
-import { type EnquiryReason, enquiryReasons } from "@/content/site";
+import { contact, type EnquiryReason, enquiryReasons } from "@/content/site";
 import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha";
 import { useUI } from "@/lib/ui";
 import { Roll } from "../Roll";
@@ -251,8 +251,8 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
         {/* the notice the DPDP Act asks for, readable on its own; the policy opens in a new tab so the form keeps what was typed */}
         <p className="enote">
           We use your name, email, phone, city and message only to reply to this enquiry and to discuss your project.
-          You can withdraw your consent or ask us to delete your details at any time by writing to
-          hello@beyondspaces.in.{" "}
+          You can withdraw your consent or ask us to delete your details at any time by writing to{" "}
+          {contact.email}.{" "}
           <Link href="/privacy" target="_blank">
             Privacy policy
           </Link>
@@ -280,7 +280,7 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
         )}
       </form>
       <div className="done" role="status">
-        <p>Thank you{sentName ? `, ${sentName}` : ""}. The studio will be in touch shortly.</p>
+        <p>Thank you{sentName ? `, ${sentName}` : ""}. We will be in touch shortly.</p>
         <button className="lk" type="button" onClick={closeDrawer}>
           Back to the site
         </button>
