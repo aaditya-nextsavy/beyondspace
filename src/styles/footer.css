@@ -15,7 +15,8 @@
   left: 1.4vw;
 }
 .mfoot .w2 {
-  bottom: calc(5.4vw - 0.22em);
+  /* the second value keeps the tail of the "p" about 18px above the bottom links on tablets and small laptops */
+  bottom: max(5.4vw - 0.22em, 57px - 0.09em);
   right: 1.8vw;
 }
 .mfoot .word i {
