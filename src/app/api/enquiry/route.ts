@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { enquiryReasons } from "@/content/site";
+import { CHECKED_FIELDS, fieldError } from "@/lib/enquiryFields";
 import { mailConfig, sendEnquiryEmails } from "@/lib/server/email";
 import { verifyRecaptcha } from "@/lib/server/recaptcha";
 
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
     message: str("message", 4000),
     receivedAt: new Date().toISOString(),
   };
-  if ((enquiry.name.match(/\p{L}/gu) ?? []).length < 3 || !/^\S+@\S+\.\S+$/.test(enquiry.email) || !(enquiry.reason in enquiryReasons)) {
+  if (CHECKED_FIELDS.some((k) => fieldError(k, enquiry[k])) || !(enquiry.reason in enquiryReasons)) {
     return NextResponse.json({ ok: false, error: "Missing or invalid fields" }, { status: 422 });
   }
 

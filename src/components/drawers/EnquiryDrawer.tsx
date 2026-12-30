@@ -6,6 +6,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { contact, type EnquiryReason, enquiryReasons } from "@/content/site";
+import { CHECKED_FIELDS, type CheckedField, cleaners, fieldError } from "@/lib/enquiryFields";
+import { DIAL_CODE, fullPhone, readPhone } from "@/lib/phone";
 import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha";
 import { useUI } from "@/lib/ui";
 import { Roll } from "../Roll";
@@ -113,11 +115,10 @@ const EMPTY: Fields = { name: "", email: "", phone: "", city: "", message: "" };
 export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: string }) {
   const { drawer, reason, setReason, enquiryKey, closeDrawer } = useUI();
   const [f, setF] = useState<Fields>(EMPTY);
-  const [bad, setBad] = useState<{ name?: boolean; email?: boolean }>({});
+  const [bad, setBad] = useState<Partial<Record<CheckedField, boolean>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [sentName, setSentName] = useState("");
-  const nameIn = useRef<HTMLInputElement>(null);
-  const emailIn = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
 
   const statusNow = useRef(status);
   statusNow.current = status;
@@ -150,17 +151,76 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
     return () => clearTimeout(t);
   }, [isOpen]);
 
-  const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setF((v) => ({ ...v, [k]: e.target.value }));
+  const errorFor = (k: CheckedField, value: string) => fieldError(k, k === "phone" ? fullPhone(value) : value);
+
+  const change = (k: keyof Fields, value: string) => {
+    setF((v) => ({ ...v, [k]: value }));
+    // the red mark goes as soon as the value is right; a new one waits until the field is left
+    if (k !== "message" && bad[k] && !errorFor(k, value)) setBad((b) => ({ ...b, [k]: false }));
+  };
+
+  const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const el = e.target;
+    const clean = cleaners[k];
+    // an accent being composed (´ then e) is left until it becomes a letter; onCompositionEnd tidies up
+    const composing = (e.nativeEvent as InputEvent).isComposing && /[\p{Sk}~]/u.test(el.value);
+    if (clean && !composing && clean(el.value) !== el.value) {
+      // drop what isn't allowed, keeping the caret where it was
+      const caret = clean(el.value.slice(0, el.selectionStart ?? el.value.length)).length;
+      el.value = clean(el.value);
+      el.setSelectionRange(caret, caret);
+    }
+    change(k, el.value);
+  };
+
+  // the phone field: 10 digits after the +91 shown before it
+  const setPhone = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const el = e.target;
+    const raw = el.value;
+    let next = readPhone(raw);
+    if (next !== raw) {
+      let caret = Math.min(el.selectionStart ?? raw.length, next.length);
+      // an 11th digit typed into a full number: refuse that digit rather than drop the last one
+      if (raw.length === f.phone.length + 1 && next && raw.startsWith(next)) {
+        next = f.phone;
+        caret = Math.max(0, (el.selectionStart ?? raw.length) - 1);
+      }
+      el.value = next;
+      el.setSelectionRange(caret, caret);
+    }
+    change("phone", next);
+  };
+
+  /** Everything a checked field's input needs; its message is error(k). */
+  const field = (k: CheckedField) => ({
+    value: f[k],
+    onChange: set(k),
+    onCompositionEnd: (e: React.CompositionEvent<HTMLInputElement>) => {
+      const v = e.currentTarget.value;
+      change(k, cleaners[k]?.(v) ?? v);
+    },
+    // checked on leaving the field; an empty one is only marked on sending
+    onBlur: () => {
+      if (f[k].trim()) setBad((b) => ({ ...b, [k]: !!errorFor(k, f[k]) }));
+    },
+    "aria-invalid": bad[k] || undefined,
+    "aria-describedby": bad[k] ? `${k}-error` : undefined,
+  });
+  const error = (k: CheckedField) =>
+    bad[k] && (
+      <p className="fmsg" id={`${k}-error`} role="alert">
+        {errorFor(k, f[k])}
+      </p>
+    );
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // a name needs at least 3 letters: "a", "ab", "a b" or "..." are not accepted
-    const b = { name: (f.name.match(/\p{L}/gu) ?? []).length < 3, email: !/^\S+@\S+\.\S+$/.test(f.email) };
+    const b = Object.fromEntries(CHECKED_FIELDS.map((k) => [k, !!errorFor(k, f[k])]));
     setBad(b);
-    if (b.name || b.email) {
+    const firstBad = CHECKED_FIELDS.find((k) => b[k]);
+    if (firstBad) {
       // bring the first field that needs attention into view (its line and label turn red)
-      const first = (b.name ? nameIn : emailIn).current;
+      const first = form.current?.querySelector<HTMLInputElement>(`[data-field="${firstBad}"]`);
       if (first) {
         first.closest(".f")?.scrollIntoView({ behavior: "smooth", block: "center" });
         first.focus({ preventScroll: true });
@@ -173,7 +233,7 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason, ...f, recaptchaToken }),
+        body: JSON.stringify({ reason, ...f, phone: fullPhone(f.phone), recaptchaToken }),
       });
       if (!res.ok) throw new Error(String(res.status));
       setSentName(f.name.trim().split(" ")[0]);
@@ -192,7 +252,13 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
       withContact
     >
       <h2 className="dr">{enquiryReasons[reason]}</h2>
-      <form noValidate className="dr" onSubmit={submit} onFocus={() => loadRecaptcha(recaptchaSiteKey).catch(() => {})}>
+      <form
+        ref={form}
+        noValidate
+        className="dr"
+        onSubmit={submit}
+        onFocus={() => loadRecaptcha(recaptchaSiteKey).catch(() => {})}
+      >
         <ReasonSelect value={reason} onChange={setReason} />
         <div className={`f${bad.name ? " bad" : ""}`}>
           <label className="tag" htmlFor="nm">
@@ -202,15 +268,14 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
             </span>
           </label>
           <input
-            ref={nameIn}
             id="nm"
+            data-field="name"
             autoComplete="name"
             required
-            minLength={3}
-            aria-invalid={bad.name || undefined}
-            value={f.name}
-            onChange={set("name")}
+            minLength={2}
+            {...field("name")}
           />
+          {error("name")}
         </div>
         <div className={`f${bad.email ? " bad" : ""}`}>
           <label className="tag" htmlFor="em">
@@ -220,27 +285,38 @@ export default function EnquiryDrawer({ recaptchaSiteKey }: { recaptchaSiteKey: 
             </span>
           </label>
           <input
-            ref={emailIn}
             id="em"
+            data-field="email"
             type="email"
             autoComplete="email"
             required
-            aria-invalid={bad.email || undefined}
-            value={f.email}
-            onChange={set("email")}
+            {...field("email")}
           />
+          {error("email")}
         </div>
-        <div className="f">
+        <div className={`f${bad.phone ? " bad" : ""}`}>
           <label className="tag" htmlFor="ph">
             Phone
           </label>
-          <input id="ph" type="tel" autoComplete="tel" value={f.phone} onChange={set("phone")} />
+          <div className="telr">
+            <span>{DIAL_CODE}</span>
+            <input
+              id="ph"
+              data-field="phone"
+              type="tel"
+              autoComplete="tel"
+              {...field("phone")}
+              onChange={setPhone}
+            />
+          </div>
+          {error("phone")}
         </div>
-        <div className="f">
+        <div className={`f${bad.city ? " bad" : ""}`}>
           <label className="tag" htmlFor="ct">
             City
           </label>
-          <input id="ct" autoComplete="address-level2" value={f.city} onChange={set("city")} />
+          <input id="ct" data-field="city" autoComplete="address-level2" {...field("city")} />
+          {error("city")}
         </div>
         <div className="f full last">
           <label className="tag" htmlFor="msg">

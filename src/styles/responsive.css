@@ -17,7 +17,6 @@
 .mlinks {
   display: grid;
   justify-items: start;
-  border-top: 1px solid var(--line);
 }
 .mlinks a {
   width: 100%;
@@ -397,8 +396,12 @@
   .drawer.enq .dbar {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 5; /* above the reason list (.sel, 3), which otherwise scrolls over the bar */
     background: var(--bg);
+    /* the same solid colour out to the screen's edges, past the bar's side margins */
+    box-shadow:
+      calc(-1 * var(--g)) 0 var(--bg),
+      var(--g) 0 var(--bg);
   }
   .drawer.enq .dbody {
     flex: 1 0 auto;
