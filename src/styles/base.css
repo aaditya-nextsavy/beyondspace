@@ -17,6 +17,10 @@
   margin: 0;
   padding: 0;
 }
+/* the flash when a link or button is tapped: iPhone's soft black everywhere, instead of Android Chrome's blue */
+html {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.18);
+}
 html,
 body {
   background: var(--bg);
